@@ -40,7 +40,7 @@ node scripts/generate-audio.mjs
 
 ## Project Structure
 
-- `src/components/three/` — Interactive 3D scenes (`BatteryCell3D`, `LabScene3D`, `BatteryTypes3D`, `BatteryAnatomy3D`, `Degradation3D`, `PreProcess3D`, `ChemicalTank3D`, `MaterialCrystal3D`) and `ViewportCanvas`
+- `src/components/three/` — Interactive 3D scenes (`BatteryCell3D`, `LabScene3D`, `BatteryTypes3D`, `BatteryAnatomy3D`, `Degradation3D`, `PreProcess3D`, `ChemicalTank3D`, `MaterialCrystal3D`, `SohSorter3D`, `EnergySystems3D`, `AutomationPlant3D`, `CircularLoop3D`) and `ViewportCanvas`
 - `src/components/sections/` — 12 educational plant chapters + Hero section
 - `src/components/layout/` — `Header`, `ChapterNav`, `AudioPlayer`, `ThemePicker`, `Footer`, `SectionWrapper`, `SectionBoundary`
 - `src/data/` — Chapter metadata, battery types, process steps, recovery products, and audio scripts

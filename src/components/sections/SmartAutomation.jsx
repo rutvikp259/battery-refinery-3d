@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { FlaskConical, Cpu, Sliders, Wrench } from 'lucide-react';
 import SectionWrapper from '../layout/SectionWrapper';
 import SectionTitle from '../ui/SectionTitle';
+import AutomationPlant3D from '../three/AutomationPlant3D';
 import { chapters } from '../../data/chapters';
 import { useApp } from '../../hooks/useApp';
 
@@ -15,38 +17,70 @@ const SCALE_DATA = [
   { stage: 'Goal', score: 100, label: '1,00,000 metric tons', fill: '#22C55E' },
 ];
 
+const CHEMISTRY_RECIPES = {
+  NMC: {
+    id: 'NMC',
+    assay: 'EV & High-Energy Mix (Ni · Mn · Co)',
+    temp: '85°C',
+    duration: '2.5 hrs',
+    outputs: 'Graphite → Ni/Co/Mn Sulfates + Li₂CO₃',
+    color: '#3B82F6',
+  },
+  LFP: {
+    id: 'LFP',
+    assay: 'Zero-Cobalt Mix (Li · Fe · P)',
+    temp: '75°C',
+    duration: '1.8 hrs',
+    outputs: 'Graphite → Selective Li₂CO₃ + FePO₄',
+    color: '#22C55E',
+  },
+  LCO: {
+    id: 'LCO',
+    assay: 'Phone & Laptop Mix (High Cobalt)',
+    temp: '90°C',
+    duration: '3.0 hrs',
+    outputs: 'Graphite → Cobalt Sulfate + Li₂CO₃',
+    color: '#A855F7',
+  },
+};
+
 const SOP_STEPS = [
   {
     step: '01',
     Icon: FlaskConical,
-    title: 'Lab Tests Daily Black Mass',
-    desc: 'Every day’s black mass differs (say 20% cobalt vs 2.5%). The lab tests each batch first.',
+    title: 'Bag-Up & Lab Assay',
+    desc: 'Daily black mass differs (say 20% cobalt vs 2.5%). The bag-up feeder charges the slurry tank while the lab tests the batch.',
   },
   {
     step: '02',
     Icon: Cpu,
-    title: 'Software Reads the Numbers',
-    desc: 'The control panel automatically pulls the lab data and calculates the chemical reaction recipe.',
+    title: 'SCADA Reads Lab Data',
+    desc: 'The PLC control panel fetches lab assay numbers automatically and loads the chemistry-agnostic batch equation.',
   },
   {
     step: '03',
     Icon: Sliders,
-    title: 'Auto-Prepares the Recipe (SOP)',
-    desc: 'It sets exact temperature, water, acid, and timing automatically — no manual guesswork.',
+    title: '6 kL Steam Boiler Reactors',
+    desc: 'Automated SOP controls acid dosing, water ratio, and reactor temperature across 6 kL steam-heated leaching tanks.',
   },
   {
     step: '04',
     Icon: Wrench,
-    title: 'Slurry Tank to 6 kL Reactors',
-    desc: 'Black mass is turned into wet slurry, pumped through 6 kL boiler reactors, and flows to lower-level recovery tanks.',
+    title: 'Filter Press & FRP Recovery',
+    desc: 'Filter press captures pure Graphite first; clarified liquid flows down blue FRP pipes to lower-floor extraction tanks.',
   },
 ];
 
 export default function SmartAutomation() {
   const { activeTheme } = useApp();
+  const [activeStep, setActiveStep] = useState(0);
+  const [chemistry, setChemistry] = useState('NMC');
+
   const isDark = activeTheme?.isDark;
   const chartTickColor = isDark ? '#B0E0E6' : '#476351';
   const chartAxisColor = isDark ? '#2D426B' : '#D8D1BE';
+  const activeRecipe = CHEMISTRY_RECIPES[chemistry] || CHEMISTRY_RECIPES.NMC;
+  const currentSop = SOP_STEPS[activeStep] || SOP_STEPS[0];
 
   return (
     <>
@@ -143,27 +177,113 @@ export default function SmartAutomation() {
           number={autoChapter.number}
           label="Smart Factory Control"
           title="Works Automatically for Any Battery Type"
-          subtitle="Whether today's batch is NMC, LFP, or LCO, the plant's automated control panel adjusts temperatures and chemicals on its own."
+          subtitle="Switch incoming batch chemistry or click any plant zone below to watch the automated SCADA line, 6 kL boiler reactors, and blue FRP recovery pipes respond in 3D."
         />
 
+        {/* Interactive 3D Plant Automation Digital Twin */}
+        <div className="deep-card ambient-stage-glow overflow-hidden mb-8">
+          <div className="relative z-10 px-4 py-3 border-b border-[var(--border-deep)] flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <span
+                className="w-2.5 h-2.5 rounded-full shrink-0"
+                style={{ backgroundColor: activeRecipe.color }}
+              />
+              <span className="text-xs sm:text-sm font-semibold text-[var(--text-on-deep)]">
+                3D SCADA Plant · Step {currentSop.step}: {currentSop.title}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-[11px] font-mono text-[var(--text-on-deep-muted)] mr-1">
+                Batch Chemistry:
+              </span>
+              {Object.values(CHEMISTRY_RECIPES).map((rec) => {
+                const isSelected = rec.id === chemistry;
+                return (
+                  <button
+                    key={rec.id}
+                    type="button"
+                    onClick={() => setChemistry(rec.id)}
+                    className={`px-3 py-1 rounded-full text-xs font-mono font-bold cursor-pointer transition-all ${
+                      isSelected
+                        ? 'bg-[var(--accent)] text-[var(--accent-text)] shadow-sm'
+                        : 'bg-black/30 text-[var(--text-on-deep-muted)] border border-[var(--border-deep)] hover:text-white'
+                    }`}
+                  >
+                    {rec.id}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="h-[340px] sm:h-[380px] relative">
+            <AutomationPlant3D activeStep={activeStep} chemistry={chemistry} />
+
+            {/* Live SCADA SOP Telemetry Overlay */}
+            <div className="pointer-events-none absolute bottom-3 left-3 right-3 sm:right-auto sm:bottom-4 sm:left-4 px-3.5 py-2 rounded-xl bg-black/60 backdrop-blur-sm border border-white/10 text-[11px] font-mono text-white flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span>
+                Recipe: <strong style={{ color: activeRecipe.color }}>{activeRecipe.id}</strong> ({activeRecipe.assay})
+              </span>
+              <span>
+                Temp: <strong className="text-[var(--accent)]">{activeRecipe.temp}</strong>
+              </span>
+              <span>
+                Cycle: <strong>{activeRecipe.duration}</strong>
+              </span>
+              <span className="hidden md:inline text-white/80">{activeRecipe.outputs}</span>
+            </div>
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          {SOP_STEPS.map((item) => {
+          {SOP_STEPS.map((item, idx) => {
             const Icon = item.Icon;
+            const isSelected = idx === activeStep;
             return (
-              <div key={item.step} className="clean-card p-5">
+              <button
+                key={item.step}
+                type="button"
+                onClick={() => setActiveStep(idx)}
+                className={`tactile-btn text-left p-5 rounded-2xl border cursor-pointer transition-all ${
+                  isSelected
+                    ? 'bg-[var(--bg-deep)] text-[var(--text-on-deep)] border-[var(--accent)] shadow-md ring-1 ring-[var(--accent)]'
+                    : 'clean-card text-[var(--text-main)] hover:border-[var(--text-muted)]'
+                }`}
+              >
                 <div className="flex items-center justify-between mb-3">
-                  <span className="font-mono text-xs font-bold text-[var(--text-muted)]">
+                  <span
+                    className={`font-mono text-xs font-bold ${
+                      isSelected ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'
+                    }`}
+                  >
                     Step {item.step}
                   </span>
-                  <div className="w-8 h-8 rounded-lg bg-[var(--bg-deep)] text-[var(--accent)] flex items-center justify-center">
+                  <div
+                    className={`w-8 h-8 rounded-lg flex items-center justify-center ${
+                      isSelected
+                        ? 'bg-[var(--accent)] text-[var(--accent-text)]'
+                        : 'bg-[var(--bg-deep)] text-[var(--accent)]'
+                    }`}
+                  >
                     <Icon className="w-4 h-4" />
                   </div>
                 </div>
-                <h3 className="text-base font-bold text-[var(--text-main)] mb-1.5">{item.title}</h3>
-                <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
+                <h3
+                  className={`text-base font-bold mb-1.5 ${
+                    isSelected ? 'text-[var(--text-on-deep)]' : 'text-[var(--text-main)]'
+                  }`}
+                >
+                  {item.title}
+                </h3>
+                <p
+                  className={`text-xs sm:text-sm leading-relaxed ${
+                    isSelected ? 'text-[var(--text-on-deep-muted)]' : 'text-[var(--text-muted)]'
+                  }`}
+                >
                   {item.desc}
                 </p>
-              </div>
+              </button>
             );
           })}
         </div>

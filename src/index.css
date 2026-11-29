@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+:root {
+  --bg-page: #F2F0E9;
+  --bg-alt: #EAE7DD;
+  --bg-card: #FFFFFF;
+  --bg-deep: #0B3048;
+  --bg-deep-soft: #12415E;
+  --text-main: #0B3048;
+  --text-muted: #4B6375;
+  --text-on-deep: #F2F0E9;
+  --text-on-deep-muted: #B5C8D6;
+  --accent: #B9F12F;
+  --accent-text: #0B3048;
+  --accent-soft: #E7F9B8;
+  --accent-secondary: #0B3048;
+  --border-line: #D8D4C8;
+  --border-deep: #1D4D6B;
+  --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-line) var(--bg-page);
+    background-color: var(--bg-page);
+    color: var(--text-main);
+  }
+
+  body {
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Space Grotesk', 'IBM Plex Sans', sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-page);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-line);
+  border-radius: 999px;
+}
+
+/* Meez-inspired subtle ambient motion backdrop (lightweight, zero clutter) */
+@keyframes ambientDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(2%, -2%, 0) scale(1.04);
+  }
+}
+
+.ambient-hero-bg {
+  background-image:
+    radial-gradient(circle at 82% 24%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 45%),
+    radial-gradient(circle at 14% 72%, color-mix(in srgb, var(--accent-secondary) 8%, transparent), transparent 48%),
+    linear-gradient(to right, rgba(11, 48, 72, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 48, 72, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 56px 56px, 56px 56px;
+}
+
+.ambient-stage-glow {
+  position: relative;
+}
+
+.ambient-stage-glow::before {
+  content: '';
+  position: absolute;
+  inset: -15%;
+  pointer-events: none;
+  background: radial-gradient(circle at 60% 35%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 55%);
+  animation: ambientDrift 14s var(--ease-ui) infinite;
+}
+
+/* Friendly Clean Card Surfaces with 250ms tactile elevation */
+.clean-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-line);
+  border-radius: 16px;
+  box-shadow: 0 2px 10px rgba(11, 48, 72, 0.04);
+  transition: transform 250ms var(--ease-ui), border-color 250ms var(--ease-ui), box-shadow 250ms var(--ease-ui);
+}
+
+.clean-card:hover {
+  border-color: color-mix(in srgb, var(--text-muted) 45%, var(--border-line));
+  box-shadow: 0 10px 28px rgba(11, 48, 72, 0.07);
+}
+
+.clean-card-soft {
+  background-color: var(--bg-alt);
+  border: 1px solid var(--border-line);
+  border-radius: 16px;
+}
+
+.deep-card {
+  background-color: var(--bg-deep);
+  color: var(--text-on-deep);
+  border: 1px solid var(--border-deep);
+  border-radius: 18px;
+  transition: box-shadow 280ms var(--ease-ui), border-color 280ms var(--ease-ui);
+}
+
+/* Tactile Micro-interaction Button (CreateBytes 200-350ms rule) */
+.tactile-btn {
+  transition: transform 200ms var(--ease-ui), opacity 200ms var(--ease-ui), background-color 220ms var(--ease-ui), border-color 220ms var(--ease-ui);
+}
+
+.tactile-btn:hover {
+  transform: translateY(-1px);
+}
+
+.tactile-btn:active {
+  transform: scale(0.975);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-stage-glow::before {
+    animation: none;
+  }
+  .clean-card,
+  .tactile-btn {
+    transition: none;
+  }
+}

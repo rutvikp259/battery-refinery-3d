@@ -77,44 +77,39 @@ export default function BatteryAnatomy() {
     <SectionWrapper id="battery-architecture" alt={true}>
       <SectionTitle
         number={chapter.number}
-        label="Same Design Everywhere"
-        title="What Is Actually Inside a Lithium Battery?"
-        subtitle="Even inside an earphone, watch, phone, or electric bus — every lithium battery has the exact same four layers rolled or stacked together."
+        label="Inside Every Cell"
+        title="Four Layers Inside Every Battery"
+        subtitle="From watches to EVs, every lithium cell stacks these exact same four layers."
       />
 
-      {/* Interactive Layer Controls + 3D Foil Stack */}
+      {/* Interactive Layer Controls + Pure 3D Foil Stack */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-6 space-y-4">
-          <div className="deep-card ambient-stage-glow overflow-hidden">
-            <div className="relative z-10 px-4 py-3 border-b border-[var(--border-deep)] flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[var(--text-on-deep)]">
-                3D Layer Stack · {active.name}
-              </span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setScratched((s) => !s)}
-                  className={`tactile-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer ${
-                    scratched
-                      ? 'bg-[var(--accent)] text-[var(--accent-text)]'
-                      : 'bg-[var(--bg-deep-soft)] text-[var(--text-on-deep)]'
-                  }`}
-                >
-                  <Sparkles className="w-3 h-3" />
-                  {scratched ? 'Coating Scratched' : 'Scratch Coating'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSpread((p) => !p)}
-                  className="tactile-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--bg-deep-soft)] text-[var(--text-on-deep)] text-[11px] font-semibold cursor-pointer"
-                >
-                  <Layers className="w-3 h-3" />
-                  {spread ? 'Stack Tight' : 'Spread Layers'}
-                </button>
-              </div>
+          <div className="deep-card ambient-stage-glow overflow-hidden relative">
+            <div className="absolute top-3 left-3 z-20 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setScratched((s) => !s)}
+                className={`tactile-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer shadow-sm ${
+                  scratched
+                    ? 'bg-[var(--accent)] text-[var(--accent-text)]'
+                    : 'bg-black/55 backdrop-blur-md text-white border border-white/15'
+                }`}
+              >
+                <Sparkles className="w-3 h-3" />
+                {scratched ? 'Scratched' : 'Scratch Foil'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setSpread((p) => !p)}
+                className="tactile-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white text-[11px] font-semibold cursor-pointer"
+              >
+                <Layers className="w-3 h-3" />
+                {spread ? 'Stack' : 'Spread'}
+              </button>
             </div>
 
-            <div className="relative z-10 h-[270px] sm:h-[310px]">
+            <div className="relative z-10 h-[290px] sm:h-[330px]">
               <BatteryAnatomy3D selectedId={selectedId} spread={spread} scratched={scratched} />
             </div>
           </div>

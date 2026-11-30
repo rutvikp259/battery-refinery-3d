@@ -9,21 +9,21 @@ const SLOT_META = [
     ratio: '60%',
     label: 'Background',
     hint: 'Main canvas color',
-    quickChips: ['#F3EFE4', '#0F172A', '#FBECEF', '#F2F0E9', '#E9E8F8', '#1C1D20'],
+    quickChips: ['#000000', '#F3EFE4', '#F5F7FC', '#0F172A', '#070B12', '#FBECEF'],
   },
   {
     index: 1,
     ratio: '30%',
     label: 'Structure & Cards',
     hint: 'Headers, showcase & text',
-    quickChips: ['#164228', '#B0E0E6', '#1F2227', '#0B3048', '#8DB9F0', '#334155'],
+    quickChips: ['#1C0F29', '#164228', '#0F172A', '#B0E0E6', '#10B981', '#1F2227'],
   },
   {
     index: 2,
     ratio: '10%',
     label: 'Accent Highlight',
     hint: 'Buttons & active tags',
-    quickChips: ['#E84A33', '#FFDA03', '#38E5A2', '#B9F12F', '#F5B69E', '#3B82F6'],
+    quickChips: ['#E57E38', '#E84A33', '#2563EB', '#FFDA03', '#38BDF8', '#38E5A2'],
   },
 ];
 
@@ -80,6 +80,7 @@ export default function ThemePicker({ compact = false }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.98 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            data-lenis-prevent
             className="absolute right-0 mt-2 w-[300px] sm:w-[340px] max-h-[80vh] overflow-y-auto rounded-2xl bg-[var(--bg-card)] border border-[var(--border-line)] shadow-2xl p-4 space-y-4 origin-top-right z-50"
           >
             {/* Header + Reset */}
@@ -94,7 +95,7 @@ export default function ThemePicker({ compact = false }) {
               </div>
               <button
                 type="button"
-                onClick={() => setThemeId('oat')}
+                onClick={() => setThemeId('eclipse')}
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--bg-alt)] text-[11px] font-medium text-[var(--text-main)] hover:opacity-80 cursor-pointer"
                 title="Reset to default theme"
               >

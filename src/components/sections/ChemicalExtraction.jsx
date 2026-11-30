@@ -83,9 +83,9 @@ export default function ChemicalExtraction() {
     <SectionWrapper id="chemical-extraction">
       <SectionTitle
         number={chapter.number}
-        label="Hydrometallurgy Explained Simply"
-        title="Separating Metals Like Oil Floating on Water"
-        subtitle="Click each step below to watch the 3D chemical mixer-settler separate dissolved black mass into single pure metals."
+        label="Hydrometallurgy"
+        title="Separating Metals Like Oil on Water"
+        subtitle="Step through 5 stages to watch oil-and-water solvent extraction isolate pure metals."
       />
 
       {/* Simple Stage Buttons */}
@@ -116,17 +116,10 @@ export default function ChemicalExtraction() {
         })}
       </div>
 
-      {/* 3D Tank Animation + Simple Explanation */}
+      {/* Pure 3D Tank + Minimal Detail Card */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         <div className="lg:col-span-5 deep-card ambient-stage-glow overflow-hidden flex flex-col justify-between">
-          <div className="relative z-10 px-4 py-3 border-b border-[var(--border-deep)] flex items-center justify-between">
-            <span className="text-xs font-semibold text-[var(--text-on-deep)]">
-              3D Separation Tank — Step {current.step}
-            </span>
-            <span className="text-[11px] font-mono text-[var(--accent)]">Drag to rotate</span>
-          </div>
-
-          <div className="relative z-10 h-[260px] sm:h-[290px]">
+          <div className="relative z-10 h-[280px] sm:h-[320px]">
             <ChemicalTank3D
               topColor={current.topColor}
               bottomColor={current.bottomColor}
@@ -134,23 +127,19 @@ export default function ChemicalExtraction() {
             />
           </div>
 
-          <div className="relative z-10 p-4 border-t border-[var(--border-deep)] space-y-2 text-xs">
-            <div className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-sm shrink-0 transition-colors duration-300" style={{ backgroundColor: current.topColor }} />
-              <span className="text-[var(--text-on-deep)]">
-                <strong>Top Layer:</strong> {current.topLabel}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-sm shrink-0 transition-colors duration-300" style={{ backgroundColor: current.bottomColor }} />
-              <span className="text-[var(--text-on-deep-muted)]">
-                <strong>Bottom Layer:</strong> {current.bottomLabel}
-              </span>
-            </div>
+          <div className="relative z-10 px-4 py-3 border-t border-[var(--border-deep)] flex flex-wrap items-center gap-4 text-[11px]">
+            <span className="flex items-center gap-1.5 text-[var(--text-on-deep)]">
+              <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ backgroundColor: current.topColor }} />
+              {current.topLabel}
+            </span>
+            <span className="flex items-center gap-1.5 text-[var(--text-on-deep-muted)]">
+              <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ backgroundColor: current.bottomColor }} />
+              {current.bottomLabel}
+            </span>
           </div>
         </div>
 
-        <div className="lg:col-span-7 clean-card p-6 flex flex-col justify-between overflow-hidden">
+        <div className="lg:col-span-7 clean-card p-6 sm:p-7 flex flex-col justify-center overflow-hidden">
           <AnimatePresence mode="wait">
             <motion.div
               key={current.id}
@@ -158,54 +147,26 @@ export default function ChemicalExtraction() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0.9, y: -6 }}
               transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-              className="space-y-6"
+              className="space-y-4"
             >
-              <div>
-                <span className="px-3 py-1 rounded-full bg-[var(--accent-soft)] text-xs font-semibold text-[var(--text-main)]">
-                  Step {current.step} Details
-                </span>
-                <h3 className="text-2xl font-bold text-[var(--text-main)] mt-3 mb-3">{current.name}</h3>
-                <p className="text-sm sm:text-base text-[var(--text-muted)] leading-relaxed">
-                  {current.detail}
-                </p>
-              </div>
+              <span className="px-3 py-1 rounded-full bg-[var(--accent-soft)] text-xs font-semibold text-[var(--text-main)]">
+                Step {current.step}
+              </span>
+              <h3 className="text-xl sm:text-2xl font-bold text-[var(--text-main)]">{current.name}</h3>
+              <p className="text-sm text-[var(--text-muted)] leading-relaxed">{current.detail}</p>
 
-              <div>
-                <div className="text-xs font-semibold text-[var(--text-muted)] mb-2.5">
-                  Key Highlights
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {current.params.map((p) => (
-                    <span
-                      key={p}
-                      className="px-3 py-1.5 rounded-full bg-[var(--bg-alt)] border border-[var(--border-line)] text-xs font-medium text-[var(--text-main)]"
-                    >
-                      {p}
-                    </span>
-                  ))}
-                </div>
+              <div className="flex flex-wrap gap-2 pt-2">
+                {current.params.map((p) => (
+                  <span
+                    key={p}
+                    className="px-3 py-1 rounded-full bg-[var(--bg-alt)] border border-[var(--border-line)] text-xs font-medium text-[var(--text-main)]"
+                  >
+                    {p}
+                  </span>
+                ))}
               </div>
             </motion.div>
           </AnimatePresence>
-
-          <div className="pt-4 mt-6 border-t border-[var(--border-line)]">
-            <div className="text-xs font-semibold text-[var(--text-muted)] mb-3">
-              4 Settings Controlled Automatically in This Step
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {[
-                { name: 'Temperature', desc: 'Boiler-heated tanks' },
-                { name: 'pH Level', desc: 'Acidity balance' },
-                { name: 'Molarity', desc: 'Solution strength' },
-                { name: 'Chemical Dose', desc: 'Matched to battery type' },
-              ].map((v) => (
-                <div key={v.name} className="p-3 rounded-xl bg-[var(--bg-alt)] border border-[var(--border-line)]">
-                  <div className="text-xs font-bold text-[var(--text-main)]">{v.name}</div>
-                  <div className="text-[11px] text-[var(--text-muted)] mt-0.5">{v.desc}</div>
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
       </div>
     </SectionWrapper>

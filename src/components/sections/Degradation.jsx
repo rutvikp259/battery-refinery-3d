@@ -47,9 +47,9 @@ export default function Degradation() {
     <SectionWrapper id="degradation">
       <SectionTitle
         number={chapter.number}
-        label="Simple Science"
-        title="Why Batteries Lose Backup & Why 80% Charges Fast"
-        subtitle="Think of millions of tiny balls crossing a lake to sit in empty chairs. Over 8–9 months, some stay behind — and when 20% stop returning, mobility life ends."
+        label="Ion Physics"
+        title="Why Capacity Drops & 80% Charges Fast"
+        subtitle="When 20% of lithium ions stay trapped and stop returning, EV life ends — and recycling begins."
       />
 
       <div className="deep-card ambient-stage-glow overflow-hidden mb-8 shadow-lg">
@@ -105,30 +105,13 @@ export default function Degradation() {
         {/* 3D Simulation + Live Telemetry */}
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12">
           <div className="lg:col-span-8 p-4 border-b lg:border-b-0 lg:border-r border-[var(--border-deep)]">
-            <div className="h-[270px] sm:h-[320px] rounded-xl overflow-hidden bg-black/20 border border-white/10">
+            <div className="h-[290px] sm:h-[340px] rounded-xl overflow-hidden bg-black/20 border border-white/10">
               <Degradation3D
                 mode={mode}
                 solidState={solidState}
                 trappedCount={trappedCount}
                 onSocChange={setSoc}
               />
-            </div>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-on-deep-muted)]">
-              <div className="flex flex-wrap items-center gap-4">
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#3B82F6]" /> Left: Cathode
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#B9F12F]" /> Moving Li+ Ions
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#EF4444]" /> Stuck / Dendrites
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#D97706]" /> Right: Anode
-                </span>
-              </div>
-              <span>{MODES[mode].note}</span>
             </div>
           </div>
 
@@ -170,35 +153,12 @@ export default function Degradation() {
               )}
               <div>
                 {atEol
-                  ? '20% capacity lost — EV/phone life is over. Ready for second-life storage or metal recycling.'
-                  : 'First 100 cycles feel normal. Tap "Age +120 Cycles" to see ions stay trapped after 8–9 months.'}
+                  ? '20% lost — ready for second life or recycling.'
+                  : MODES[mode].note}
               </div>
             </div>
           </div>
         </div>
-      </div>
-
-      {/* Plain-English Explanations */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {[
-          {
-            title: 'Why 80% Charges in 30 Mins',
-            body: '80% of empty chairs fill quickly. The last 20% of ions take extra time searching for the remaining empty seats.',
-          },
-          {
-            title: 'What Is the SEI Layer & Dendrites?',
-            body: 'Charge is exchanged at a surface boundary (SEI layer). Rushing ions in 5 minutes without clean lanes causes spiky dendrite buildup.',
-          },
-          {
-            title: 'Why Solid-State Batteries Are Faster',
-            body: 'Instead of crossing a liquid lake, solid-state batteries replace the liquid with solid ground — giving ions a fast, clean track.',
-          },
-        ].map((card) => (
-          <div key={card.title} className="clean-card p-5">
-            <h4 className="text-base font-bold text-[var(--text-main)] mb-2">{card.title}</h4>
-            <p className="text-sm text-[var(--text-muted)] leading-relaxed">{card.body}</p>
-          </div>
-        ))}
       </div>
     </SectionWrapper>
   );

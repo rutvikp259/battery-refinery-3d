@@ -12,14 +12,14 @@ function isValidHexList(list) {
 
 function loadInitialChoice() {
   if (typeof window === 'undefined') {
-    return { mode: 'preset', presetId: 'oat', custom: THEMES.oat.swatches };
+    return { mode: 'preset', presetId: 'eclipse', custom: THEMES.eclipse.swatches };
   }
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && isValidHexList(parsed.custom)) {
-        const safePreset = parsed.presetId && THEMES[parsed.presetId] ? parsed.presetId : 'oat';
+        const safePreset = parsed.presetId && THEMES[parsed.presetId] ? parsed.presetId : 'eclipse';
         return {
           mode: parsed.mode === 'custom' ? 'custom' : 'preset',
           presetId: safePreset,
@@ -30,7 +30,7 @@ function loadInitialChoice() {
   } catch {
     // ignore storage errors
   }
-  return { mode: 'preset', presetId: 'oat', custom: THEMES.oat.swatches };
+  return { mode: 'preset', presetId: 'eclipse', custom: THEMES.eclipse.swatches };
 }
 
 export function AppProvider({ children }) {

@@ -1,7 +1,10 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
+import Lenis from 'lenis';
 import { AppProvider } from './context/AppContext';
 import Header from './components/layout/Header';
 import ChapterNav from './components/layout/ChapterNav';
+import FluidMarquee from './components/layout/FluidMarquee';
+import CommandPalette from './components/layout/CommandPalette';
 import Footer from './components/layout/Footer';
 import AudioPlayer from './components/layout/AudioPlayer';
 import SectionBoundary from './components/layout/SectionBoundary';
@@ -30,6 +33,44 @@ function SectionFallback() {
 }
 
 export default function App() {
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+
+    const lenis = new Lenis({
+      lerp: 0.075,
+      smoothWheel: true,
+      wheelMultiplier: 0.92,
+      touchMultiplier: 1.3,
+    });
+
+    let rafId = 0;
+    const raf = (time) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+    };
+  }, []);
+
+  // Delegated 21st.dev cursor spotlight coordinate tracker (zero React re-renders)
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const onPointerMove = (e) => {
+      const card = e.target?.closest?.('.clean-card, .deep-card');
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+      card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+    };
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    return () => window.removeEventListener('pointermove', onPointerMove);
+  }, []);
+
   return (
     <AppProvider>
       <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-main)] transition-colors duration-300">
@@ -45,6 +86,7 @@ export default function App() {
 
         <main id="main-content">
           <SectionBoundary name="Hero"><Hero /></SectionBoundary>
+          <FluidMarquee />
           <SectionBoundary name="IntroLabs"><IntroLabs /></SectionBoundary>
           <SectionBoundary name="BatteryTypes"><BatteryTypes /></SectionBoundary>
 
@@ -63,6 +105,7 @@ export default function App() {
 
         <Footer />
         <AudioPlayer />
+        <CommandPalette />
       </div>
     </AppProvider>
   );

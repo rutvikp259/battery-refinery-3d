@@ -21,11 +21,11 @@ const COBALT_CHART_DATA = [
 ];
 
 const STRUCTURAL_NOTES = {
-  mobile: 'Flat foil-laminate pouch with thin positive & negative tabs. Packs flush with almost zero wasted space.',
-  laptop: 'Rigid 18650 steel cylinder cans linked by spot-welded nickel strips, leaving small cooling air gaps between tubes.',
-  'two-wheeler': 'High-density module frame built for commuter scooters and high-speed electric two-wheelers.',
-  'four-wheeler': 'Thick-walled prismatic boxes (or cylindrical packs in some EVs) joined by heavy bolted copper busbars.',
-  bus: 'Multiple large-format P-cells / heavy modules combined in steel frames for 200–400 kWh transit packs.',
+  mobile: 'Thin foil-laminate pouch with zero wasted housing space.',
+  laptop: 'Rigid 18650 steel cylinder cans welded with nickel strips.',
+  'two-wheeler': 'Compact high-density module frame for scooter packs.',
+  'four-wheeler': 'Thick prismatic or cylindrical EV cells linked by copper busbars.',
+  bus: 'Heavy transit modules built for 200–400 kWh packs.',
 };
 
 export default function BatteryTypes() {
@@ -59,8 +59,8 @@ export default function BatteryTypes() {
       <SectionTitle
         number={chapter.number}
         label="100+ Varieties"
-        title="Not All Lithium Batteries Are the Same"
-        subtitle="From earphones and phones to laptops, high-speed two-wheelers, electric cars (prismatic or cylindrical), and electric buses — explore each 3D cell shape and chemistry."
+        title="Battery Formats & Chemistries"
+        subtitle="Compare five real-world cell shapes and four core lithium chemistries in 3D."
       />
 
       {/* Interactive 3D Cell Gallery + Tour Controls */}
@@ -102,18 +102,11 @@ export default function BatteryTypes() {
       {/* 3D Form Factor Viewer + Cobalt % Comparison */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8 items-stretch">
         <div className="lg:col-span-7 deep-card ambient-stage-glow overflow-hidden flex flex-col justify-between">
-          <div className="relative z-10 px-4 py-3 border-b border-[var(--border-deep)] flex items-center justify-between">
-            <span className="text-xs font-semibold text-[var(--text-on-deep)]">
-              3D Form Factor · {activeCell?.name} ({activeCell?.cellType})
-            </span>
-            <span className="text-[11px] font-mono text-[var(--accent)]">Drag to rotate</span>
-          </div>
-
-          <div className="relative z-10 h-[270px] sm:h-[320px]">
+          <div className="relative z-10 h-[290px] sm:h-[340px]">
             <BatteryTypes3D activeId={selectedId} />
           </div>
 
-          <div className="relative z-10 p-4 border-t border-[var(--border-deep)]">
+          <div className="relative z-10 px-5 py-3.5 border-t border-[var(--border-deep)]">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeCell?.id}
@@ -121,17 +114,12 @@ export default function BatteryTypes() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0.9, y: -4 }}
                 transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                className="flex flex-wrap items-center justify-between gap-2"
               >
-                <div className="space-y-1">
-                  <div className="text-sm font-bold text-[var(--text-on-deep)]">
-                    {activeCell?.cellType} · {activeCell?.chemistry}
-                  </div>
-                  <p className="text-xs text-[var(--text-on-deep-muted)] leading-relaxed">
-                    {STRUCTURAL_NOTES[activeCell?.id]}
-                  </p>
+                <div className="text-xs sm:text-sm text-[var(--text-on-deep)] font-semibold">
+                  {activeCell?.cellType} · <span className="text-[var(--text-on-deep-muted)] font-normal">{STRUCTURAL_NOTES[activeCell?.id]}</span>
                 </div>
-                <span className="px-3 py-1 rounded-full bg-[var(--accent)] text-[var(--accent-text)] font-mono text-xs font-bold shrink-0 self-start sm:self-center">
+                <span className="px-2.5 py-0.5 rounded-full bg-[var(--accent)] text-[var(--accent-text)] font-mono text-xs font-bold shrink-0">
                   {activeCell?.capacity}
                 </span>
               </motion.div>
@@ -139,23 +127,18 @@ export default function BatteryTypes() {
           </div>
         </div>
 
-        {/* Right: Cobalt % Chart + Why Recycling Needs Sorting */}
+        {/* Right: Cobalt % Chart */}
         <div className="lg:col-span-5 clean-card p-6 flex flex-col justify-between">
           <div>
-            <div className="text-xs font-semibold text-[var(--text-muted)]">
-              Why Testing Matters
-            </div>
-            <h3 className="text-lg sm:text-xl font-bold text-[var(--text-main)] mt-0.5 mb-2">
-              Cobalt %: Phone vs. Electric Car
+            <h3 className="text-lg font-bold text-[var(--text-main)] mb-1">
+              Cobalt %: Phone vs. EV
             </h3>
-            <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed mb-4">
-              Every battery shares the same basic elements, just in different proportions. A phone
-              battery contains around <strong>30% cobalt</strong>, while an EV battery contains
-              around <strong>2.5% cobalt</strong>.
+            <p className="text-xs text-[var(--text-muted)] mb-4">
+              Mobile LCO (~30% Co) vs EV NMC (~2.5% Co).
             </p>
           </div>
 
-          <div className="h-48 w-full">
+          <div className="h-52 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={COBALT_CHART_DATA} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
                 <XAxis
@@ -191,42 +174,23 @@ export default function BatteryTypes() {
               </BarChart>
             </ResponsiveContainer>
           </div>
-
-          <div className="mt-4 pt-3 border-t border-[var(--border-line)] text-xs text-[var(--text-muted)]">
-            Pouch cells stack flat with zero gaps; cylindrical cells leave natural cooling channels; prismatic cells use heavy bolted busbars.
-          </div>
         </div>
       </div>
 
-      {/* 4 Broad Chemistry Categories */}
-      <div className="clean-card p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-[var(--border-line)]">
-          <h3 className="text-base sm:text-lg font-bold text-[var(--text-main)]">
-            4 Main Categories of Lithium Batteries
-          </h3>
-          <span className="text-xs text-[var(--text-muted)]">
-            Same core structure, tuned for phones, cars, or heavy buses
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {byChemistry.map((chem) => (
-            <div key={chem.id} className="p-4 rounded-2xl bg-[var(--bg-alt)] border border-[var(--border-line)] space-y-2">
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="text-2xl font-bold text-[var(--text-main)]">
-                  {chem.abbreviation}
-                </span>
-                <span className="font-mono text-xs text-[var(--text-muted)]">{chem.formula}</span>
-              </div>
-              <div className="text-sm font-semibold text-[var(--text-main)]">{chem.fullName}</div>
-              <div className="text-xs text-[var(--text-muted)] pt-2 border-t border-[var(--border-line)] space-y-1">
-                <div><strong>Used in:</strong> {chem.primaryUse}</div>
-                <div><strong>Cobalt:</strong> {chem.cobaltContent}</div>
-                <div><strong>Life:</strong> {chem.lifespan}</div>
-              </div>
+      {/* Compact 4 Chemistry Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {byChemistry.map((chem) => (
+          <div key={chem.id} className="clean-card p-4 space-y-1.5">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-xl font-bold text-[var(--text-main)]">
+                {chem.abbreviation}
+              </span>
+              <span className="font-mono text-xs text-[var(--accent)]">{chem.cobaltContent}</span>
             </div>
-          ))}
-        </div>
+            <div className="text-xs font-semibold text-[var(--text-main)]">{chem.fullName}</div>
+            <div className="text-xs text-[var(--text-muted)]">{chem.primaryUse}</div>
+          </div>
+        ))}
       </div>
     </SectionWrapper>
   );

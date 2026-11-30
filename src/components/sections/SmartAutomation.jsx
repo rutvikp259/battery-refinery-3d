@@ -79,17 +79,15 @@ export default function SmartAutomation() {
   const isDark = activeTheme?.isDark;
   const chartTickColor = isDark ? '#B0E0E6' : '#476351';
   const chartAxisColor = isDark ? '#2D426B' : '#D8D1BE';
-  const activeRecipe = CHEMISTRY_RECIPES[chemistry] || CHEMISTRY_RECIPES.NMC;
-  const currentSop = SOP_STEPS[activeStep] || SOP_STEPS[0];
 
   return (
     <>
       <SectionWrapper id="pilot-plant">
         <SectionTitle
           number={pilotChapter.number}
-          label="How It Grew Step by Step"
-          title="2 Years in Lab, 1 Year Pilot, Then Full Factory"
-          subtitle="With no ready-made blueprint or budget for expensive outside consultants, the engineering team built and proved every stage from grams to thousands of tons."
+          label="Scale Journey"
+          title="2 Years Lab → 1 Year Pilot → Full Plant"
+          subtitle="Proven step by step in-house from grams to 5,000 tons per year."
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -175,64 +173,35 @@ export default function SmartAutomation() {
       <SectionWrapper id="automation" alt={true}>
         <SectionTitle
           number={autoChapter.number}
-          label="Smart Factory Control"
-          title="Works Automatically for Any Battery Type"
-          subtitle="Switch incoming batch chemistry or click any plant zone below to watch the automated SCADA line, 6 kL boiler reactors, and blue FRP recovery pipes respond in 3D."
+          label="Smart Factory SCADA"
+          title="Automated Control for Any Battery Mix"
+          subtitle="Switch chemistry below or click a zone to inspect the 3D PLC & FRP plant."
         />
 
-        {/* Interactive 3D Plant Automation Digital Twin */}
-        <div className="deep-card ambient-stage-glow overflow-hidden mb-8">
-          <div className="relative z-10 px-4 py-3 border-b border-[var(--border-deep)] flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <span
-                className="w-2.5 h-2.5 rounded-full shrink-0"
-                style={{ backgroundColor: activeRecipe.color }}
-              />
-              <span className="text-xs sm:text-sm font-semibold text-[var(--text-on-deep)]">
-                3D SCADA Plant · Step {currentSop.step}: {currentSop.title}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[11px] font-mono text-[var(--text-on-deep-muted)] mr-1">
-                Batch Chemistry:
-              </span>
-              {Object.values(CHEMISTRY_RECIPES).map((rec) => {
-                const isSelected = rec.id === chemistry;
-                return (
-                  <button
-                    key={rec.id}
-                    type="button"
-                    onClick={() => setChemistry(rec.id)}
-                    className={`px-3 py-1 rounded-full text-xs font-mono font-bold cursor-pointer transition-all ${
-                      isSelected
-                        ? 'bg-[var(--accent)] text-[var(--accent-text)] shadow-sm'
-                        : 'bg-black/30 text-[var(--text-on-deep-muted)] border border-[var(--border-deep)] hover:text-white'
-                    }`}
-                  >
-                    {rec.id}
-                  </button>
-                );
-              })}
-            </div>
+        {/* Pure 3D Plant Automation Digital Twin */}
+        <div className="deep-card ambient-stage-glow overflow-hidden mb-8 relative">
+          <div className="absolute top-3.5 left-3.5 z-20 flex items-center gap-1.5 flex-wrap">
+            {Object.values(CHEMISTRY_RECIPES).map((rec) => {
+              const isSelected = rec.id === chemistry;
+              return (
+                <button
+                  key={rec.id}
+                  type="button"
+                  onClick={() => setChemistry(rec.id)}
+                  className={`px-3 py-1 rounded-full text-xs font-mono font-bold cursor-pointer transition-all ${
+                    isSelected
+                      ? 'bg-[var(--accent)] text-[var(--accent-text)] shadow-sm'
+                      : 'bg-black/55 backdrop-blur-md text-white/80 border border-white/15 hover:text-white'
+                  }`}
+                >
+                  {rec.id} · {rec.temp}
+                </button>
+              );
+            })}
           </div>
 
           <div className="h-[340px] sm:h-[380px] relative">
             <AutomationPlant3D activeStep={activeStep} chemistry={chemistry} />
-
-            {/* Live SCADA SOP Telemetry Overlay */}
-            <div className="pointer-events-none absolute bottom-3 left-3 right-3 sm:right-auto sm:bottom-4 sm:left-4 px-3.5 py-2 rounded-xl bg-black/60 backdrop-blur-sm border border-white/10 text-[11px] font-mono text-white flex flex-wrap items-center gap-x-4 gap-y-1">
-              <span>
-                Recipe: <strong style={{ color: activeRecipe.color }}>{activeRecipe.id}</strong> ({activeRecipe.assay})
-              </span>
-              <span>
-                Temp: <strong className="text-[var(--accent)]">{activeRecipe.temp}</strong>
-              </span>
-              <span>
-                Cycle: <strong>{activeRecipe.duration}</strong>
-              </span>
-              <span className="hidden md:inline text-white/80">{activeRecipe.outputs}</span>
-            </div>
           </div>
         </div>
 

@@ -14,48 +14,40 @@ const LAB_STATIONS = [
     step: '00',
     Icon: Eye,
     label: 'Full Lab Wing',
-    title: 'Inside the R&D, Testing & Radiation Wing',
-    summary:
-      'Every battery recycling refinery starts in the laboratory — testing incoming packs and black mass before any chemical reactor runs.',
-    equipment: ['Benchtop Metal Analyzer', 'Ventilated Fume Hood', 'Radiation Screening Gate'],
-    whyItMatters:
-      'Because lithium, nickel, cobalt, and manganese do not exist abundantly everywhere, lab precision allows 94–95% of them to be recovered cleanly.',
+    title: 'Testing & Radiation Wing',
+    summary: 'Every batch is scanned and assayed here before entering chemical reactors.',
+    equipment: ['Metal Analyzer', 'Fume Hood', 'Radiation Gate'],
+    whyItMatters: 'Lab precision enables 94–95% recovery of rare metals.',
   },
   {
     id: 'testing',
     step: '01',
     Icon: FlaskConical,
     label: 'Testing Lab',
-    title: 'Elemental Testing Bench (XRF & ICP-OES)',
-    summary:
-      'Scientists place crushed black mass vials under benchtop scanners to measure exact percentages of Lithium, Cobalt, Nickel, and Manganese.',
-    equipment: ['XRF Quick Screening', 'ICP-OES Purity Check', 'Black Mass Assay Vials'],
-    whyItMatters:
-      'Phone batteries carry ~30% cobalt while EV batteries carry ~2.5%. The lab numbers tell the main plant the exact chemical recipe needed.',
+    title: 'Elemental Assay Bench',
+    summary: 'Scanners read exact Lithium, Cobalt, Nickel, and Manganese percentages.',
+    equipment: ['XRF Screening', 'ICP-OES Purity', 'Sample Vials'],
+    whyItMatters: 'Phones hold ~30% cobalt vs ~2.5% in EVs — guiding each batch recipe.',
   },
   {
     id: 'fume',
     step: '02',
     Icon: Wind,
     label: 'Fume Hood',
-    title: 'Fume-Hood Sample Preparation',
-    summary:
-      'Solid samples are dissolved into acid solutions inside enclosed glass fume hoods that pull out and neutralize toxic gases overhead.',
-    equipment: ['Acid-Proof Glass Sash', 'Overhead Exhaust Duct', 'Wet Scrubber Filter'],
-    whyItMatters:
-      'Protects lab chemists from acid vapors while testing new chemical recipes at small scale before scaling up to factory tanks.',
+    title: 'Fume-Hood Wet Prep',
+    summary: 'Acid dissolution runs safely under ventilated optical glass.',
+    equipment: ['Glass Sash', 'Exhaust Turbine', 'Wet Scrubber'],
+    whyItMatters: 'Scales acid-dissolution recipes safely before factory batching.',
   },
   {
     id: 'radiation',
     step: '03',
     Icon: ShieldCheck,
     label: 'Radiation Lab',
-    title: 'Radiation & Safety Screening Lab',
-    summary:
-      'Before large battery shipments are shredded or smelted, dedicated radiation detectors scan incoming scrap crates for safe handling.',
-    equipment: ['Portal Radiation Scanner', 'Safety Compliance Check', 'Material Intake Gate'],
-    whyItMatters:
-      'Guarantees zero radioactive contamination or unsafe hazard enters the recycling line, keeping plant operators and recovered salts safe.',
+    title: 'Hazard Screening Gate',
+    summary: 'Incoming battery crates pass radiation checks prior to shredding.',
+    equipment: ['Ring Scanner', 'Safety Gate', 'Intake Check'],
+    whyItMatters: 'Keeps recovered salts clean and plant lines hazard-free.',
   },
 ];
 
@@ -87,8 +79,8 @@ export default function IntroLabs() {
       <SectionTitle
         number={chapter.number}
         label="Where Everything Starts"
-        title="Inside the Testing & Radiation Labs"
-        subtitle="Click any station below — or press Play Lab Tour — to fly the 3D camera inside the testing bench, fume hood, and radiation scanner."
+        title="Testing & Radiation Labs"
+        subtitle="Select a station or launch the tour to inspect each lab unit in 3D."
       />
 
       {/* Station Tabs + Auto Tour Controls */}
@@ -142,36 +134,15 @@ export default function IntroLabs() {
         </div>
       </div>
 
-      {/* 3D Interactive Lab + Station Explanation */}
+      {/* 3D Interactive Lab + Minimal Station Card */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-7 deep-card ambient-stage-glow overflow-hidden flex flex-col justify-between">
-          <div className="relative z-10 px-4 py-3 border-b border-[var(--border-deep)] flex items-center justify-between">
-            <span className="text-xs font-semibold text-[var(--text-on-deep)]">
-              3D Laboratory View · {activeStation.label}
-            </span>
-            <span className="text-[11px] font-mono text-[var(--accent)]">
-              Drag to orbit · Scroll to zoom
-            </span>
-          </div>
-
-          <div className="relative z-10 h-[300px] sm:h-[360px]">
+        <div className="lg:col-span-7 deep-card ambient-stage-glow overflow-hidden">
+          <div className="relative z-10 h-[320px] sm:h-[380px]">
             <LabScene3D activeStop={activeId} />
-          </div>
-
-          <div className="relative z-10 px-4 py-3 border-t border-[var(--border-deep)] flex flex-wrap items-center gap-4 text-[11px] text-[var(--text-on-deep-muted)]">
-            <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-[#3B82F6]" /> Left: XRF / ICP Bench
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-[#E89B3C]" /> Center: Fume Hood
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-[#22C55E]" /> Right: Radiation Gate
-            </span>
           </div>
         </div>
 
-        <div className="lg:col-span-5 clean-card p-6 flex flex-col justify-between overflow-hidden">
+        <div className="lg:col-span-5 clean-card p-6 sm:p-7 flex flex-col justify-center overflow-hidden">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeStation.id}
@@ -179,43 +150,19 @@ export default function IntroLabs() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0.9, y: -6 }}
               transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="space-y-5"
+              className="space-y-4"
             >
-              <div>
-                <div className="font-mono text-xs font-semibold text-[var(--text-muted)] mb-1">
-                  Station {activeStation.step}
-                </div>
-                <h3 className="text-xl sm:text-2xl font-bold text-[var(--text-main)] mb-2.5">
-                  {activeStation.title}
-                </h3>
-                <p className="text-sm sm:text-base text-[var(--text-muted)] leading-relaxed">
-                  {activeStation.summary}
-                </p>
+              <div className="font-mono text-xs font-semibold text-[var(--accent)]">
+                Station {activeStation.step}
               </div>
-
-              <div>
-                <div className="text-xs font-semibold text-[var(--text-main)] mb-2">
-                  Equipment Visible in 3D
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {activeStation.equipment.map((eq) => (
-                    <span
-                      key={eq}
-                      className="px-3 py-1 rounded-full bg-[var(--bg-alt)] border border-[var(--border-line)] text-xs font-medium text-[var(--text-main)]"
-                    >
-                      {eq}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-[var(--accent-soft)] border border-[var(--border-line)]">
-                <div className="text-xs font-bold text-[var(--text-main)] mb-1">
-                  Why This Matters
-                </div>
-                <p className="text-xs sm:text-sm text-[var(--text-main)] leading-relaxed">
-                  {activeStation.whyItMatters}
-                </p>
+              <h3 className="text-xl sm:text-2xl font-bold text-[var(--text-main)]">
+                {activeStation.title}
+              </h3>
+              <p className="text-sm text-[var(--text-muted)] leading-relaxed">
+                {activeStation.summary}
+              </p>
+              <div className="pt-3 border-t border-[var(--border-line)] text-xs font-medium text-[var(--text-main)]">
+                {activeStation.whyItMatters}
               </div>
             </motion.div>
           </AnimatePresence>

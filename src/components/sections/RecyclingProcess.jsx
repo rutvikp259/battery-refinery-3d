@@ -11,13 +11,6 @@ import { processSteps } from '../../data/processSteps';
 const chapter = chapters[4];
 const physicalSteps = processSteps.slice(0, 5);
 
-const GLOSSARY_TERMS = [
-  { term: 'Black Mass', def: 'Dark crushed-coal powder (40–50% of cell weight) holding Li, Ni, Co, Mn, and Graphite.' },
-  { term: 'SOH', def: 'State of Health — how much original battery capacity remains (100% down to <40%).' },
-  { term: 'Hydrometallurgy', def: 'Dissolving black mass in water/acid to extract pure metals at low heat.' },
-  { term: 'Raffinate', def: 'The purified liquid stream left after target metals are pulled into the top oil layer.' },
-];
-
 function StepDetailCard({ step }) {
   return (
     <div className="deep-card p-6 space-y-4">
@@ -76,9 +69,9 @@ export default function RecyclingProcess() {
     <SectionWrapper id="recycling-process" alt={true}>
       <SectionTitle
         number={chapter.number}
-        label="Turning Dead Batteries Into Black Mass"
-        title="Safe Discharge, Inert Shredding & Black Mass"
-        subtitle="Even when a battery dies, all metals inside remain intact. Click any stage below to follow the 3D conveyor line from pack intake to Black Mass."
+        label="Pre-Processing Line"
+        title="Safe Discharge to Black Mass"
+        subtitle="Click any stage below to follow the 3D shredding conveyor."
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
@@ -88,23 +81,14 @@ export default function RecyclingProcess() {
         <StatCounter note="Purity Level" value={99} unit="%+" label="Ready for brand-new batteries" />
       </div>
 
-      {/* Interactive 3D Shredding & Pre-Processing Line */}
+      {/* Pure 3D Shredding & Pre-Processing Line */}
       <div className="deep-card ambient-stage-glow overflow-hidden mb-8">
-        <div className="relative z-10 px-4 py-3 border-b border-[var(--border-deep)] flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-[var(--text-on-deep)]">
-            3D Mechanical Line · Stage {String(selectedStep.step).padStart(2, '0')}: {selectedStep.title}
-          </span>
-          <span className="text-[11px] font-mono text-[var(--accent)]">
-            Click steps below to fly camera · Drag to orbit
-          </span>
-        </div>
-
-        <div className="relative z-10 h-[270px] sm:h-[320px]">
+        <div className="relative z-10 h-[300px] sm:h-[350px]">
           <PreProcess3D activeIndex={activeIndex} />
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mb-10">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-6 space-y-2.5">
           {physicalSteps.map((step, i) => (
             <div key={step.id} className="space-y-2.5">
@@ -124,7 +108,7 @@ export default function RecyclingProcess() {
           ))}
         </div>
 
-        <div className="hidden lg:block lg:col-span-6 lg:sticky lg:top-24 space-y-4">
+        <div className="hidden lg:block lg:col-span-6 lg:sticky lg:top-24">
           <AnimatePresence mode="wait">
             <motion.div
               key={selectedStep.id}
@@ -136,42 +120,6 @@ export default function RecyclingProcess() {
               <StepDetailCard step={selectedStep} />
             </motion.div>
           </AnimatePresence>
-
-          {/* Industry Method Comparison */}
-          <div className="clean-card p-5 space-y-3">
-            <h4 className="text-sm font-bold text-[var(--text-main)]">
-              3 Ways Refineries Recycle Batteries
-            </h4>
-            <div className="space-y-2 text-xs">
-              <div className="p-3 rounded-xl bg-[var(--bg-alt)] border border-[var(--border-line)]">
-                <strong className="text-[var(--text-main)]">1. High-Heat Smelting (Pyrometallurgy):</strong>{' '}
-                <span className="text-[var(--text-muted)]">Melts cells in a furnace — high energy &amp; loses Lithium and Graphite.</span>
-              </div>
-              <div className="p-3 rounded-xl bg-[var(--accent-soft)] border border-[var(--border-line)]">
-                <strong className="text-[var(--text-main)]">2. Liquid Chemical Refining (Hydrometallurgy — This Plant):</strong>{' '}
-                <span className="text-[var(--text-main)]">Low-heat water/acid refining recovers 95%+ of all 5 materials cleanly.</span>
-              </div>
-              <div className="p-3 rounded-xl bg-[var(--bg-alt)] border border-[var(--border-line)]">
-                <strong className="text-[var(--text-main)]">3. Carbothermal Reduction:</strong>{' '}
-                <span className="text-[var(--text-muted)]">Uses internal carbon under controlled heat to produce commodity-grade alloys.</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Quick Key Terms Strip for Beginners */}
-      <div className="clean-card p-5">
-        <div className="text-xs font-semibold text-[var(--text-muted)] mb-3">
-          Quick Key Terms Guide
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {GLOSSARY_TERMS.map((g) => (
-            <div key={g.term} className="p-3 rounded-xl bg-[var(--bg-alt)] border border-[var(--border-line)]">
-              <div className="text-xs font-bold text-[var(--text-main)]">{g.term}</div>
-              <p className="text-[11px] text-[var(--text-muted)] mt-1 leading-relaxed">{g.def}</p>
-            </div>
-          ))}
         </div>
       </div>
     </SectionWrapper>

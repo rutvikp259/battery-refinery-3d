@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, Menu, X, ArrowUpRight } from 'lucide-react';
+import { ChevronDown, Menu, X, ArrowUpRight, Search } from 'lucide-react';
 import { chapters } from '../../data/chapters';
 import { useApp } from '../../hooks/useApp';
 import { useScrollProgress } from '../../hooks/useScrollProgress';
@@ -157,6 +157,7 @@ export default function Header() {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 4, scale: 0.98 }}
                       transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                      data-lenis-prevent
                       className="absolute right-0 mt-2 w-72 max-h-[75vh] overflow-y-auto rounded-2xl bg-[var(--bg-card)] border border-[var(--border-line)] shadow-xl p-2 space-y-1 origin-top-right"
                     >
                     {chapters.map((ch) => {
@@ -192,12 +193,35 @@ export default function Header() {
                 </AnimatePresence>
               </div>
 
+              {/* Quick Search (Cmd/Ctrl+K) */}
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new Event('open-command-palette'))}
+                aria-label="Search stages and terms"
+                className="tactile-btn hidden lg:inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-full border border-[var(--border-line)] bg-[var(--bg-card)] text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-main)] hover:border-[var(--text-muted)] cursor-pointer"
+              >
+                <Search className="w-3.5 h-3.5" />
+                <span className="hidden xl:inline">Search</span>
+                <kbd className="px-1.5 py-0.5 text-[10px] font-mono rounded bg-[var(--bg-alt)] border border-[var(--border-line)]">
+                  ⌘K
+                </kbd>
+              </button>
+
               {/* 60-30-10 Custom Color Picker */}
               <ThemePicker />
             </div>
 
             {/* Mobile & Tablet Controls */}
             <div className="flex lg:hidden items-center gap-2">
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new Event('open-command-palette'))}
+                aria-label="Search stages and terms"
+                className="w-9 h-9 rounded-xl flex items-center justify-center border border-[var(--border-line)] bg-[var(--bg-card)] text-[var(--text-main)] cursor-pointer"
+              >
+                <Search className="w-4 h-4" />
+              </button>
+
               <ThemePicker compact={true} />
 
               <button

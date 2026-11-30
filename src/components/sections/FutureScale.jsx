@@ -3,6 +3,7 @@ import { ArrowUp } from 'lucide-react';
 import SectionWrapper from '../layout/SectionWrapper';
 import SectionTitle from '../ui/SectionTitle';
 import CircularLoop3D from '../three/CircularLoop3D';
+import EnergyFlowCanvas from '../three/EnergyFlowCanvas';
 import { chapters } from '../../data/chapters';
 
 const futureChapter = chapters[11];
@@ -52,7 +53,6 @@ const SCALE_HIGHLIGHTS = [
 export default function FutureScale() {
   const [scaleMode, setScaleMode] = useState('commercial');
   const timeline = journeyChapter?.timeline || [];
-  const activeScale = SCALE_MODES.find((s) => s.id === scaleMode) || SCALE_MODES[1];
 
   const scrollToTop = () => {
     document.getElementById('hero')?.scrollIntoView({ behavior: 'smooth' });
@@ -63,66 +63,34 @@ export default function FutureScale() {
       <SectionTitle
         number={futureChapter.number}
         label="Looking Ahead"
-        title="Scaling to 1,00,000 Tons — Built With Local Machinery"
-        subtitle="Because the refinery builds its own fiberglass molds and chemical tanks in-house, larger plants can be replicated rapidly without depending on imported equipment."
+        title="Scaling to 1,00,000 Tons Closed Loop"
+        subtitle="Local fiberglass mold fabrication lets plants replicate rapidly at scale."
       />
 
-      {/* Interactive 3D Closed-Loop Circular Refinery */}
-      <div className="deep-card ambient-stage-glow overflow-hidden mb-8">
-        <div className="relative z-10 px-4 py-3 border-b border-[var(--border-deep)] flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <span
-              className="w-2.5 h-2.5 rounded-full shrink-0"
-              style={{ backgroundColor: activeScale.color }}
-            />
-            <span className="text-xs sm:text-sm font-semibold text-[var(--text-on-deep)]">
-              3D Closed-Loop Scale · {activeScale.title}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2 flex-wrap">
-            {SCALE_MODES.map((mode) => {
-              const isSelected = mode.id === scaleMode;
-              return (
-                <button
-                  key={mode.id}
-                  type="button"
-                  onClick={() => setScaleMode(mode.id)}
-                  className={`px-3 py-1 rounded-full text-xs font-mono font-bold cursor-pointer transition-all ${
-                    isSelected
-                      ? 'bg-[var(--accent)] text-[var(--accent-text)] shadow-sm'
-                      : 'bg-black/30 text-[var(--text-on-deep-muted)] border border-[var(--border-deep)] hover:text-white'
-                  }`}
-                >
-                  {mode.label}
-                </button>
-              );
-            })}
-          </div>
+      {/* Pure 3D Closed-Loop Circular Refinery */}
+      <div className="deep-card ambient-stage-glow overflow-hidden mb-8 relative">
+        <div className="absolute top-3.5 left-3.5 z-20 flex items-center gap-1.5 flex-wrap">
+          {SCALE_MODES.map((mode) => {
+            const isSelected = mode.id === scaleMode;
+            return (
+              <button
+                key={mode.id}
+                type="button"
+                onClick={() => setScaleMode(mode.id)}
+                className={`px-3 py-1 rounded-full text-xs font-mono font-bold cursor-pointer transition-all ${
+                  isSelected
+                    ? 'bg-[var(--accent)] text-[var(--accent-text)] shadow-sm'
+                    : 'bg-black/55 backdrop-blur-md text-white/80 border border-white/15 hover:text-white'
+                }`}
+              >
+                {mode.label}
+              </button>
+            );
+          })}
         </div>
 
         <div className="h-[340px] sm:h-[380px] relative">
           <CircularLoop3D scaleMode={scaleMode} />
-
-          {/* Closed-Loop Station Guide & Throughput Estimate */}
-          <div className="pointer-events-none absolute bottom-3 left-3 right-3 sm:right-auto sm:bottom-4 sm:left-4 px-3.5 py-2.5 rounded-xl bg-black/60 backdrop-blur-sm border border-white/10 text-[11px] font-mono text-white space-y-1">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-              <span>
-                Input: <strong style={{ color: activeScale.color }}>{activeScale.annualInput}</strong>
-              </span>
-              <span>
-                Est. Pure Metals*:{' '}
-                <strong className="text-[var(--accent)]">{activeScale.estOutput}</strong>
-              </span>
-              <span>
-                Setup: <strong>{activeScale.lines}</strong>
-              </span>
-            </div>
-            <div className="text-[10px] text-white/70">
-              Loop: Spent Packs → Shredder &amp; Black Mass → Hydro-Refining → New Cathode Salts ·
-              *Approx. ~45% black mass × 95% yield
-            </div>
-          </div>
         </div>
       </div>
 
@@ -165,10 +133,12 @@ export default function FutureScale() {
         ))}
       </div>
 
-      <div className="deep-card p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div className="max-w-2xl">
+      <div className="deep-card relative overflow-hidden p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <EnergyFlowCanvas />
+
+        <div className="relative z-10 max-w-2xl">
           <div className="text-xs font-semibold text-[var(--accent)] mb-2">
-            Complete Refinery Lifecycle
+            Complete Refinery Lifecycle · Click Card for Energy Pulse
           </div>
           <p className="text-lg sm:text-xl font-bold text-[var(--text-on-deep)] leading-snug">
             Four years from lab bench to full commercial hydrometallurgy — turning discarded
@@ -179,7 +149,7 @@ export default function FutureScale() {
         <button
           type="button"
           onClick={scrollToTop}
-          className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold uppercase tracking-wider cursor-pointer hover:opacity-90 transition-opacity shrink-0"
+          className="relative z-10 tactile-btn inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold uppercase tracking-wider cursor-pointer hover:opacity-90 shrink-0"
         >
           Back to Top
           <ArrowUp className="w-4 h-4" />

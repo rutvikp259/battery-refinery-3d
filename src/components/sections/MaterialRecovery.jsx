@@ -18,21 +18,14 @@ export default function MaterialRecovery() {
       <SectionTitle
         number={chapter.number}
         label="Final Output"
-        title="5 Pure Materials Ready for New Batteries"
-        subtitle="After precipitation and filtering, each separated liquid becomes a clean powder or crystal — plus electric plates can turn Cobalt straight into solid metal."
+        title="5 Pure Battery-Grade Materials"
+        subtitle="Select any recovered crystal or powder below to inspect it in 3D."
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        {/* Left: Interactive 3D Specimen Viewer */}
+        {/* Left: Pure Interactive 3D Specimen Viewer */}
         <div className="lg:col-span-5 deep-card ambient-stage-glow overflow-hidden flex flex-col justify-between">
-          <div className="relative z-10 px-4 py-3 border-b border-[var(--border-deep)] flex items-center justify-between">
-            <span className="text-xs font-semibold text-[var(--text-on-deep)]">
-              3D Specimen: {active.name}
-            </span>
-            <span className="font-mono text-xs text-[var(--accent)]">{active.formula}</span>
-          </div>
-
-          <div className="relative z-10 h-[250px] sm:h-[280px]">
+          <div className="relative z-10 h-[280px] sm:h-[320px]">
             <MaterialCrystal3D
               color={active.id === 'lithium-carbonate' ? '#F8FAFC' : active.color}
               isPowder={isPowder}
@@ -40,8 +33,11 @@ export default function MaterialRecovery() {
           </div>
 
           <div className="relative z-10 p-5 border-t border-[var(--border-deep)] space-y-2">
-            <div className="text-xs font-semibold text-[var(--accent)]">
-              Used For: {active.use}
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[var(--accent)]">
+                {active.name} · {active.use}
+              </span>
+              <span className="font-mono text-xs text-white/80">{active.formula}</span>
             </div>
             <p className="text-xs sm:text-sm text-[var(--text-on-deep-muted)] leading-relaxed">
               {active.description}

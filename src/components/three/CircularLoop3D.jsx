@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { ContactShadows, OrbitControls, RoundedBox } from '@react-three/drei';
 import ViewportCanvas from './ViewportCanvas';
 import StudioLighting3D from './StudioLighting3D';
+import usePrefersReducedMotion from '../../hooks/usePrefersReducedMotion';
 
 const SCALE_CONFIG = {
   pilot: { bayCount: 1, speed: 0.45, coreColor: '#3B82F6' },
@@ -15,9 +16,11 @@ const ORB_OFFSETS = [0, 0.25, 0.5, 0.75];
 function ClosedLoopSystem({ scaleMode }) {
   const rotorRef = useRef(null);
   const orbRefs = useRef([]);
+  const reducedMotion = usePrefersReducedMotion();
   const cfg = SCALE_CONFIG[scaleMode] || SCALE_CONFIG.commercial;
 
   useFrame((state, delta) => {
+    if (reducedMotion) return;
     const t = state.clock.elapsedTime;
     if (rotorRef.current) {
       rotorRef.current.rotation.y += delta * 0.16;
@@ -29,7 +32,7 @@ function ClosedLoopSystem({ scaleMode }) {
       const angle = (t * cfg.speed + offset * Math.PI * 2) % (Math.PI * 2);
       orb.position.set(
         Math.cos(angle) * 1.75,
-        0.14 + Math.sin(t * 2 + idx) * 0.04,
+        0.54 + Math.sin(angle * 2) * 0.05,
         Math.sin(angle) * 1.75
       );
     });
@@ -115,21 +118,34 @@ function ClosedLoopSystem({ scaleMode }) {
         </mesh>
       </group>
 
-      {/* Station 3 (Back): Glass Hydrometallurgical Extraction Triad */}
+      {/* Station 3 (Back): Glass Hydrometallurgical Extraction Triad + Flange Manifold */}
       <group position={[0, 0.14, -1.75]}>
+        <RoundedBox args={[0.66, 0.05, 0.24]} radius={0.015} smoothness={2} position={[0, -0.2, 0]}>
+          <meshPhysicalMaterial color="#334155" metalness={0.88} roughness={0.22} />
+        </RoundedBox>
+        <mesh position={[0, 0.3, 0]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.025, 0.025, 0.5, 12]} />
+          <meshPhysicalMaterial color="#CBD5E1" metalness={0.94} roughness={0.14} />
+        </mesh>
         {[-0.22, 0, 0.22].map((ox, i) => (
-          <mesh key={i} position={[ox, 0.04, 0]}>
-            <cylinderGeometry args={[0.09, 0.09, 0.46, 20]} />
-            <meshPhysicalMaterial
-              color="#38BDF8"
-              metalness={0.25}
-              roughness={0.1}
-              clearcoat={1}
-              ior={1.48}
-              transparent
-              opacity={0.78}
-            />
-          </mesh>
+          <group key={i} position={[ox, 0.04, 0]}>
+            <mesh>
+              <cylinderGeometry args={[0.09, 0.09, 0.46, 20]} />
+              <meshPhysicalMaterial
+                color="#38BDF8"
+                metalness={0.25}
+                roughness={0.1}
+                clearcoat={1}
+                ior={1.48}
+                transparent
+                opacity={0.78}
+              />
+            </mesh>
+            <mesh position={[0, 0.24, 0]}>
+              <cylinderGeometry args={[0.098, 0.098, 0.04, 20]} />
+              <meshPhysicalMaterial color="#94A3B8" metalness={0.92} roughness={0.18} />
+            </mesh>
+          </group>
         ))}
       </group>
 
@@ -145,16 +161,21 @@ function ClosedLoopSystem({ scaleMode }) {
             clearcoat={1}
           />
         </mesh>
-        <mesh position={[0.14, 0.04, -0.1]}>
-          <octahedronGeometry args={[0.16, 0]} />
-          <meshPhysicalMaterial
-            color="#22C55E"
-            emissive="#16A34A"
-            emissiveIntensity={0.45}
-            roughness={0.1}
-            clearcoat={1}
-          />
-        </mesh>
+        <group position={[0.14, 0.04, -0.1]}>
+          <mesh>
+            <cylinderGeometry args={[0.14, 0.14, 0.48, 28]} />
+            <meshPhysicalMaterial
+              color="#CBD5E1"
+              metalness={0.95}
+              roughness={0.1}
+              clearcoat={1}
+            />
+          </mesh>
+          <mesh position={[0, 0.255, 0]}>
+            <cylinderGeometry args={[0.055, 0.065, 0.03, 20]} />
+            <meshPhysicalMaterial color="#F8FAFC" metalness={0.96} roughness={0.1} />
+          </mesh>
+        </group>
         <mesh position={[0.02, 0.08, 0.18]}>
           <cylinderGeometry args={[0.08, 0.08, 0.34, 22]} />
           <meshPhysicalMaterial color="#F8FAFC" metalness={0.96} roughness={0.1} clearcoat={1} />
@@ -198,7 +219,9 @@ export default function CircularLoop3D({ scaleMode = 'commercial' }) {
       <StudioLighting3D sparkleCount={14} sparkleColor="#E57E38" sparkleScale={[5.4, 2.4, 5.4]} />
       <ClosedLoopSystem scaleMode={scaleMode} />
       <OrbitControls
-        enableZoom={true}
+        enableZoom={false}
+        enableDamping
+        dampingFactor={0.07}
         minDistance={2.8}
         maxDistance={7.5}
         maxPolarAngle={Math.PI / 2.05}

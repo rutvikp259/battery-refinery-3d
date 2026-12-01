@@ -38,6 +38,24 @@ export function getLuminance(hex) {
   return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
 }
 
+export function getContrastRatio(hexA, hexB) {
+  const l1 = getLuminance(hexA);
+  const l2 = getLuminance(hexB);
+  const hi = Math.max(l1, l2);
+  const lo = Math.min(l1, l2);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+export function ensureReadableAccent(accentHex, bgHex, minRatio = 4.5) {
+  if (getContrastRatio(accentHex, bgHex) >= minRatio) return accentHex;
+  const target = isDarkColor(bgHex) ? '#FFFFFF' : '#0B1320';
+  for (let step = 1; step <= 8; step += 1) {
+    const candidate = mixHex(accentHex, target, step * 0.11);
+    if (getContrastRatio(candidate, bgHex) >= minRatio) return candidate;
+  }
+  return mixHex(accentHex, target, 0.88);
+}
+
 export function isDarkColor(hex) {
   return getLuminance(hex) < 0.34;
 }
@@ -63,8 +81,8 @@ export function buildThemeVarsFrom603010(primary60, secondary30, accent10) {
     : (isDarkColor(secondary30) ? mixHex(secondary30, '#000000', 0.15) : '#141B24');
 
   const textMuted = pageIsDark
-    ? (isDarkColor(secondary30) ? '#CBD5E1' : secondary30)
-    : mixHex(textMain, primary60, 0.38);
+    ? ensureReadableAccent(secondary30, primary60, 4.5)
+    : mixHex(textMain, primary60, 0.36);
 
   const deepIsDark = isDarkColor(deepColor);
   const textOnDeep = deepIsDark ? '#F8FAFC' : '#0F172A';
@@ -73,6 +91,8 @@ export function buildThemeVarsFrom603010(primary60, secondary30, accent10) {
     : '#334155';
 
   const accentText = isDarkColor(accent10) ? '#FFFFFF' : '#0F172A';
+  const accentInk = ensureReadableAccent(accent10, cardBg, 4.5);
+  const accentOnDeep = ensureReadableAccent(accent10, deepColor, 4.5);
   const accentSoft = pageIsDark
     ? mixHex(primary60, accent10, 0.18)
     : mixHex('#FFFFFF', accent10, 0.18);
@@ -92,12 +112,14 @@ export function buildThemeVarsFrom603010(primary60, secondary30, accent10) {
       '--bg-alt': altBg,
       '--bg-card': cardBg,
       '--bg-deep': deepColor,
-      '--bg-deep-soft': mixHex(deepColor, pageIsDark ? '#FFFFFF' : '#FFFFFF', 0.12),
+      '--bg-deep-soft': mixHex(deepColor, '#FFFFFF', 0.12),
       '--text-main': textMain,
       '--text-muted': textMuted,
       '--text-on-deep': textOnDeep,
       '--text-on-deep-muted': textOnDeepMuted,
       '--accent': accent10,
+      '--accent-ink': accentInk,
+      '--accent-on-deep': accentOnDeep,
       '--accent-text': accentText,
       '--accent-soft': accentSoft,
       '--accent-secondary': secondary30,

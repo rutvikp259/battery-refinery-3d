@@ -2,8 +2,27 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
+const PROVENANCE_BANNER =
+  '/*! @license Apache-2.0 | Battery Recycling 3D | Copyright (c) 2026 Rutvik Patel | https://github.com/rutvikp259/battery-refinery-3d */';
+
+function provenanceBannerPlugin() {
+  return {
+    name: 'provenance-banner',
+    generateBundle(_, bundle) {
+      for (const [fileName, chunk] of Object.entries(bundle)) {
+        if (fileName.startsWith('assets/vendor-')) continue;
+        if (chunk.type === 'chunk') {
+          chunk.code = `${PROVENANCE_BANNER}\n${chunk.code}`;
+        } else if (chunk.type === 'asset' && fileName.endsWith('.css') && typeof chunk.source === 'string') {
+          chunk.source = `${PROVENANCE_BANNER}\n${chunk.source}`;
+        }
+      }
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), provenanceBannerPlugin()],
   build: {
     sourcemap: false,
     chunkSizeWarningLimit: 780,

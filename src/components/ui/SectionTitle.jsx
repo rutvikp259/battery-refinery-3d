@@ -1,16 +1,18 @@
 import { motion, useReducedMotion } from 'framer-motion';
+import { useInView } from '../../hooks/useInView';
 
 export default function SectionTitle({ number, label, title, subtitle }) {
   const chapterNum = String(number).padStart(2, '0');
   const shouldReduceMotion = useReducedMotion();
+  const { ref, isInView } = useInView({ threshold: 0, rootMargin: '80px 0px' });
 
   return (
-    <div className="mb-10 sm:mb-12 max-w-4xl">
+    <div ref={ref} className={`mb-10 sm:mb-12 max-w-4xl ${isInView && !shouldReduceMotion ? 'is-inview' : ''}`}>
       <div className="flex items-center gap-4 sm:gap-5 mb-4 sm:mb-5">
-        {/* 21st.dev Kinetic Liquid Sculpted Chapter Numeral */}
+        {/* Kinetic Liquid Sculpted Chapter Numeral (only animates while in view) */}
         <motion.div
-          animate={shouldReduceMotion ? undefined : { y: [0, -4, 0] }}
-          transition={shouldReduceMotion ? undefined : { duration: 4.8, repeat: Infinity, ease: 'easeInOut' }}
+          animate={shouldReduceMotion || !isInView ? { y: 0 } : { y: [0, -4, 0] }}
+          transition={shouldReduceMotion || !isInView ? undefined : { duration: 4.8, repeat: Infinity, ease: 'easeInOut' }}
           whileHover={shouldReduceMotion ? undefined : { scale: 1.06, rotate: -2 }}
           className="relative inline-flex items-center justify-center shrink-0 select-none cursor-default"
         >
@@ -29,11 +31,15 @@ export default function SectionTitle({ number, label, title, subtitle }) {
           </span>
         </motion.div>
 
-        {/* Kinetic Liquid Accent Rail + Topic Label (no duplicate Part XX text) */}
+        {/* Kinetic Liquid Accent Rail + Topic Label */}
         {label && (
           <div className="flex flex-col gap-1.5 min-w-0">
             <div className="flex items-center gap-2.5">
-              <span className="w-2 h-2 rounded-full bg-[var(--accent)] animate-pulse shrink-0" />
+              <span
+                className={`w-2 h-2 rounded-full bg-[var(--accent)] shrink-0 ${
+                  isInView && !shouldReduceMotion ? 'animate-pulse' : ''
+                }`}
+              />
               <span className="font-mono text-xs sm:text-[13px] font-semibold uppercase tracking-[0.14em] text-[var(--text-main)] opacity-85 truncate">
                 {label}
               </span>

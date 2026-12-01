@@ -1,6 +1,13 @@
+/*!
+ * SPDX-License-Identifier: Apache-2.0
+ * Battery Recycling — 3D Process Guide | Author: Rutvik Patel
+ * Source: https://github.com/rutvikp259/battery-refinery-3d
+ */
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { MotionConfig } from 'framer-motion';
 import Lenis from 'lenis';
 import { AppProvider } from './context/AppContext';
+import { registerLenis, smoothScrollTo } from './utils/scrollTo';
 import Header from './components/layout/Header';
 import ChapterNav from './components/layout/ChapterNav';
 import FluidMarquee from './components/layout/FluidMarquee';
@@ -50,11 +57,12 @@ export default function App() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
 
     const lenis = new Lenis({
-      lerp: 0.125,
+      lerp: 0.18,
       smoothWheel: true,
-      wheelMultiplier: 1.0,
+      wheelMultiplier: 1.05,
       touchMultiplier: 1.2,
     });
+    registerLenis(lenis);
 
     let rafId = 0;
     const raf = (time) => {
@@ -63,8 +71,10 @@ export default function App() {
     };
     rafId = requestAnimationFrame(raf);
 
-    // Preload lazy below-the-fold sections quietly after first paint so scrolling never stalls or shifts height
-    const preloadTimer = setTimeout(() => {
+    // Preload lazy below-the-fold sections quietly on idle so fast scrolling never hits network stalls
+    const scheduleIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 700));
+    const cancelIdle = window.cancelIdleCallback || clearTimeout;
+    const preloadHandle = scheduleIdle(() => {
       void import('./components/sections/BatteryAnatomy');
       void import('./components/sections/Degradation');
       void import('./components/sections/RecyclingProcess');
@@ -74,19 +84,21 @@ export default function App() {
       void import('./components/sections/EnergyProducts');
       void import('./components/sections/SmartAutomation');
       void import('./components/sections/FutureScale');
-    }, 450);
+    });
 
     return () => {
-      clearTimeout(preloadTimer);
+      cancelIdle(preloadHandle);
       cancelAnimationFrame(rafId);
+      registerLenis(null);
       lenis.destroy();
     };
   }, []);
 
-  // Delegated 21st.dev cursor spotlight coordinate tracker (zero React re-renders)
+  // Delegated cursor spotlight coordinate tracker (zero React re-renders)
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     const onPointerMove = (e) => {
+      if (e.buttons !== 0) return;
       const card = e.target?.closest?.('.clean-card, .deep-card');
       if (!card) return;
       const rect = card.getBoundingClientRect();
@@ -108,7 +120,7 @@ export default function App() {
   const navigateHome = () => {
     if (typeof window !== 'undefined') {
       window.history.pushState({}, '', '/');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      smoothScrollTo('top');
     }
     setRoutePath('/');
   };
@@ -119,12 +131,13 @@ export default function App() {
     }
     setRoutePath('/');
     setTimeout(() => {
-      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+      smoothScrollTo(sectionId);
     }, 80);
   };
 
   return (
-    <AppProvider>
+    <MotionConfig reducedMotion="user">
+      <AppProvider>
       <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-main)] transition-colors duration-300">
         <a
           href="#main-content"
@@ -166,5 +179,6 @@ export default function App() {
         <CommandPalette />
       </div>
     </AppProvider>
+    </MotionConfig>
   );
 }

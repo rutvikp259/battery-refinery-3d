@@ -2,11 +2,14 @@ import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useScroll } from 'framer-motion';
 import { ChevronDown, Menu, X, ArrowUpRight, Search } from 'lucide-react';
 import { chapters } from '../../data/chapters';
-import { useApp } from '../../hooks/useApp';
+import { useApp, useSection } from '../../hooks/useApp';
+import { smoothScrollTo } from '../../utils/scrollTo';
 import ThemePicker from './ThemePicker';
+import BrandLogo from '../ui/BrandLogo';
 
 export default function Header() {
-  const { currentSection, setCurrentSection, activeTheme } = useApp();
+  const { activeTheme } = useApp();
+  const { currentSection, setCurrentSection } = useSection();
   const isDark = activeTheme?.isDark;
   const { scrollYProgress } = useScroll();
   const [scrolled, setScrolled] = useState(false);
@@ -48,11 +51,8 @@ export default function Header() {
   }, []);
 
   const scrollToSection = (id) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-      setCurrentSection(id);
-    }
+    smoothScrollTo(id);
+    setCurrentSection(id);
     setMobileMenuOpen(false);
     setChaptersOpen(false);
   };
@@ -83,15 +83,15 @@ export default function Header() {
               onClick={() => scrollToSection('hero')}
               className="flex items-center gap-2.5 text-left cursor-pointer shrink-0"
             >
-              <div className="w-8 h-8 rounded-xl bg-[var(--bg-deep)] text-[var(--accent)] flex items-center justify-center font-mono text-xs font-bold">
-                LR
+              <div className="w-8 h-8 rounded-xl bg-[var(--bg-deep)] text-[var(--accent-on-deep)] flex items-center justify-center shadow-xs">
+                <BrandLogo className="w-5 h-5" />
               </div>
               <div>
-                <div className="text-sm font-bold text-[var(--text-main)] leading-none">
-                  Li-Ion Refinery Guide
+                <div className="text-sm font-bold text-[var(--text-main)] leading-none tracking-tight">
+                  Battery Recycling
                 </div>
                 <div className="text-[11px] text-[var(--text-muted)] mt-0.5 hidden sm:block">
-                  Battery Recycling Process Explained
+                  3D Lab to Refinery Guide
                 </div>
               </div>
             </button>
@@ -114,6 +114,7 @@ export default function Header() {
                     <button
                       key={item.id}
                       onClick={() => scrollToSection(item.id)}
+                      aria-current={isActive ? 'location' : undefined}
                       className={`tactile-btn relative px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer whitespace-nowrap ${
                         isActive
                           ? isDark
@@ -141,6 +142,8 @@ export default function Header() {
               <div className="relative" ref={dropdownRef}>
                 <button
                   onClick={() => setChaptersOpen((prev) => !prev)}
+                  aria-expanded={chaptersOpen}
+                  aria-haspopup="menu"
                   className="tactile-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[var(--border-line)] bg-[var(--bg-card)] text-xs font-medium text-[var(--text-main)] hover:border-[var(--text-muted)] cursor-pointer whitespace-nowrap"
                 >
                   <span>
@@ -225,6 +228,8 @@ export default function Header() {
 
               <button
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
+                aria-expanded={mobileMenuOpen}
+                aria-controls="mobile-chapter-drawer"
                 className="w-9 h-9 rounded-xl flex items-center justify-center border border-[var(--border-line)] bg-[var(--bg-card)] text-[var(--text-main)] cursor-pointer"
                 aria-label="Toggle menu"
               >
@@ -237,7 +242,14 @@ export default function Header() {
 
       {/* Mobile & Tablet Drawer */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-40 bg-[var(--bg-page)]/98 backdrop-blur-md lg:hidden overflow-y-auto pt-20 pb-12 px-4 sm:px-6">
+        <div
+          id="mobile-chapter-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-label="All 12 chapters navigation"
+          data-lenis-prevent
+          className="fixed inset-0 z-40 bg-[var(--bg-page)]/98 backdrop-blur-md lg:hidden overflow-y-auto pt-20 pb-28 px-4 sm:px-6"
+        >
           <div className="max-w-2xl mx-auto">
             <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-3">
               All 12 Chapters — Tap to Jump

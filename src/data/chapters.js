@@ -1,10 +1,14 @@
+/*!
+ * SPDX-License-Identifier: Apache-2.0
+ * Author: Rutvik Patel (https://github.com/rutvikp259/battery-refinery-3d)
+ */
 // Universal educational chapter data for the battery recycling & refining process
 const chapters = [
   {
     id: 'intro',
     number: 1,
-    title: 'Introduction',
-    subtitle: 'Inside the Testing & Radiation Labs',
+    title: 'Safety & Testing',
+    subtitle: 'Checking Used Batteries Before Recycling',
     description: 'Step into the analytical testing and radiation screening laboratories where incoming battery batches are checked before entering the refining process.',
     timestamp: '0:00',
     audioFile: '/audio/01-intro.mp3',
@@ -144,8 +148,8 @@ const chapters = [
   {
     id: 'automation',
     number: 11,
-    title: 'Smart Factory',
-    subtitle: 'Chemistry-Agnostic Automation',
+    title: 'Smart Automation',
+    subtitle: 'Automatic Recipes for Any Battery',
     description: 'The plant panel reads daily black mass lab assays, auto-generates processing recipes (SOPs), and controls 6 kL boiler reactors across NMC, LFP, and LCO cells.',
     timestamp: '24:29',
     audioFile: '/audio/11-automation.mp3'

@@ -3,6 +3,14 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "description": "Interactive 3D and audio-guided walkthrough of lithium-ion battery recycling and hydrometallurgical refining.",
+  "author": "Rutvik Patel <https://github.com/rutvikp259>",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rutvikp259/battery-refinery-3d.git"
+  },
+  "homepage": "https://github.com/rutvikp259/battery-refinery-3d#readme",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

@@ -5,6 +5,7 @@ import SectionTitle from '../ui/SectionTitle';
 import EnergySystems3D from '../three/EnergySystems3D';
 import GlassStageFrame from '../ui/GlassStageFrame';
 import { chapters } from '../../data/chapters';
+import { wakeSection3D } from '../../utils/scrollActivity';
 
 const chapter = chapters[8];
 
@@ -65,17 +66,20 @@ export default function EnergyProducts() {
     <SectionWrapper id="energy-products" alt={true}>
       <SectionTitle
         number={chapter.number}
-        label="Second-Life Systems"
-        title="Energy Systems From Graded Cells"
-        subtitle="Select any system card below to inspect it in 3D."
+        label="Second-Life Builds"
+        title="Real Power Systems From Reused Cells"
+        subtitle="Instead of tossing 60–80% healthy batteries, they power solar EV chargers, home backups, generators, and rescue trucks."
       />
 
       {/* Pure 3D Product Stage */}
       <GlassStageFrame tiltStrength={2.2} className="stage-glass overflow-hidden mb-8 relative">
         <button
           type="button"
-          onClick={cycleNextSystem}
-          className="tactile-btn absolute top-3.5 left-3.5 z-20 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold shadow-md cursor-pointer"
+          onClick={(e) => {
+            wakeSection3D(e.currentTarget);
+            cycleNextSystem();
+          }}
+          className="tactile-btn absolute top-3.5 left-3.5 max-w-[calc(100%-8.5rem)] z-20 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold shadow-md cursor-pointer"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           <span>Next System · {activeProd.power}</span>
@@ -94,7 +98,11 @@ export default function EnergyProducts() {
             <button
               key={prod.id}
               type="button"
-              onClick={() => setActiveId(prod.id)}
+              onClick={(e) => {
+                wakeSection3D(e.currentTarget);
+                setActiveId(prod.id);
+              }}
+              aria-pressed={isSelected}
               className={`tactile-btn text-left p-6 rounded-2xl border flex flex-col justify-between cursor-pointer transition-all ${
                 isSelected
                   ? 'bg-[var(--bg-deep)] text-[var(--text-on-deep)] border-[var(--accent)] shadow-lg ring-1 ring-[var(--accent)]'
@@ -112,7 +120,7 @@ export default function EnergyProducts() {
                       className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                         isSelected
                           ? 'bg-[var(--accent)] text-[var(--accent-text)]'
-                          : 'bg-[var(--bg-deep)] text-[var(--accent)]'
+                          : 'bg-[var(--bg-deep)] text-[var(--accent-on-deep)]'
                       }`}
                     >
                       <Icon className="w-5 h-5" />

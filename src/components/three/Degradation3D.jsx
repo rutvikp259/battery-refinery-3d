@@ -1,10 +1,17 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { ContactShadows, Float, OrbitControls, RoundedBox } from '@react-three/drei';
+import * as THREE from 'three';
 import ViewportCanvas from './ViewportCanvas';
 import StudioLighting3D from './StudioLighting3D';
+import usePrefersReducedMotion from '../../hooks/usePrefersReducedMotion';
 
 const ION_COUNT = 30;
+const COLOR_TRAPPED = new THREE.Color('#EF4444');
+const COLOR_FAST = new THREE.Color('#E57E38');
+const COLOR_NORMAL = new THREE.Color('#34D399');
+const _ionDummy = new THREE.Object3D();
+
 const BASE_POSITIONS = Array.from({ length: ION_COUNT }, (_, i) => ({
   row: Math.floor(i / 6),
   col: i % 6,
@@ -13,29 +20,44 @@ const BASE_POSITIONS = Array.from({ length: ION_COUNT }, (_, i) => ({
 }));
 
 function IonLakeSimulation({ mode, solidState, trappedCount, onSocChange }) {
-  const ionRefs = useRef([]);
+  const instancedRef = useRef(null);
   const ionX = useRef(Array.from({ length: ION_COUNT }, (_, i) => -1.55 + (i % 3) * 0.14));
   const lastReportedSoc = useRef(20);
+  const reducedMotion = usePrefersReducedMotion();
+
+  useEffect(() => {
+    const mesh = instancedRef.current;
+    if (!mesh) return;
+    for (let i = 0; i < ION_COUNT; i++) {
+      const bp = BASE_POSITIONS[i];
+      _ionDummy.position.set(ionX.current[i], bp.y, bp.z);
+      _ionDummy.updateMatrix();
+      mesh.setMatrixAt(i, _ionDummy.matrix);
+      mesh.setColorAt(i, i < trappedCount ? COLOR_TRAPPED : COLOR_NORMAL);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  }, [trappedCount]);
 
   useFrame((state, delta) => {
+    const mesh = instancedRef.current;
+    if (!mesh || reducedMotion) return;
+
     const t = state.clock.elapsedTime;
     const targetSide = mode === 'discharge' ? 'cathode' : 'anode';
     const baseSpeed = (mode === 'fast' ? 2.4 : 1.05) * (solidState ? 1.4 : 1.0);
+    const activeColor = mode === 'fast' && !solidState ? COLOR_FAST : COLOR_NORMAL;
     let anodeCount = 0;
 
     for (let i = 0; i < ION_COUNT; i++) {
-      const mesh = ionRefs.current[i];
-      if (!mesh) continue;
-
       const isTrapped = i < trappedCount;
       const bp = BASE_POSITIONS[i];
+      let yPos = bp.y;
 
       if (isTrapped) {
         const stuckX = 1.48 - (i % 3) * 0.08;
         ionX.current[i] += (stuckX - ionX.current[i]) * Math.min(1, delta * 5);
-        mesh.position.set(ionX.current[i], bp.y, bp.z);
-        mesh.material.color.set('#EF4444');
-        mesh.material.emissive.set('#DC2626');
+        mesh.setColorAt(i, COLOR_TRAPPED);
       } else {
         const destX =
           targetSide === 'anode' ? 1.5 + (i % 3) * 0.12 : -1.55 + (i % 3) * 0.12;
@@ -50,17 +72,26 @@ function IonLakeSimulation({ mode, solidState, trappedCount, onSocChange }) {
           mode === 'fast' && !solidState
             ? Math.sin(t * 9 + i) * 0.07
             : Math.sin(t * 2.5 + i) * 0.02;
-        mesh.position.set(ionX.current[i], bp.y + wobble, bp.z);
-        const col = mode === 'fast' && !solidState ? '#E57E38' : '#34D399';
-        mesh.material.color.set(col);
-        mesh.material.emissive.set(col);
+        yPos = bp.y + wobble;
+        mesh.setColorAt(i, activeColor);
       }
+
+      _ionDummy.position.set(ionX.current[i], yPos, bp.z);
+      _ionDummy.updateMatrix();
+      mesh.setMatrixAt(i, _ionDummy.matrix);
 
       if (ionX.current[i] > 0) anodeCount += 1;
     }
 
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+
     const nextSoc = Math.round((anodeCount / ION_COUNT) * 100);
-    if (lastReportedSoc.current !== nextSoc) {
+    if (
+      Math.abs(nextSoc - lastReportedSoc.current) >= 5 ||
+      (nextSoc === 0 && lastReportedSoc.current !== 0) ||
+      (nextSoc === 100 && lastReportedSoc.current !== 100)
+    ) {
       lastReportedSoc.current = nextSoc;
       onSocChange(nextSoc);
     }
@@ -70,8 +101,22 @@ function IonLakeSimulation({ mode, solidState, trappedCount, onSocChange }) {
 
   return (
     <group position={[0, -0.05, 0]} scale={0.94}>
-      <Float speed={1.1} rotationIntensity={0.03} floatIntensity={0.09}>
+      <Float speed={reducedMotion ? 0 : 1.1} rotationIntensity={0.03} floatIntensity={0.09}>
         <group rotation={[0.16, -0.22, 0]}>
+          {/* Outer Anodized Cell Housing Top & Bottom Insulation Rails + Side Terminals */}
+          <RoundedBox args={[4.12, 0.1, 2.02]} radius={0.025} smoothness={3} position={[0, -1.03, 0]}>
+            <meshPhysicalMaterial color="#1E293B" metalness={0.85} roughness={0.28} />
+          </RoundedBox>
+          <RoundedBox args={[4.12, 0.1, 2.02]} radius={0.025} smoothness={3} position={[0, 1.03, 0]}>
+            <meshPhysicalMaterial color="#1E293B" metalness={0.85} roughness={0.28} />
+          </RoundedBox>
+          <RoundedBox args={[0.18, 0.28, 0.34]} radius={0.02} smoothness={2} position={[-1.98, 1.15, 0]}>
+            <meshPhysicalMaterial color="#F8FAFC" metalness={0.96} roughness={0.12} />
+          </RoundedBox>
+          <RoundedBox args={[0.18, 0.28, 0.34]} radius={0.02} smoothness={2} position={[1.98, 1.15, 0]}>
+            <meshPhysicalMaterial color="#D97A3E" metalness={0.95} roughness={0.18} />
+          </RoundedBox>
+
           {/* Cathode Assembly (Left): Mirror Aluminium Collector + Active Coating */}
           <RoundedBox args={[0.08, 2.02, 1.96]} radius={0.02} smoothness={3} position={[-1.98, 0, 0]}>
             <meshPhysicalMaterial color="#F1F5F9" metalness={0.96} roughness={0.12} clearcoat={0.9} />
@@ -159,25 +204,17 @@ function IonLakeSimulation({ mode, solidState, trappedCount, onSocChange }) {
               </group>
             ))}
 
-          {/* 30 Luminous Lithium-Ion Spheres */}
-          {BASE_POSITIONS.map((_, idx) => (
-            <mesh
-              key={idx}
-              ref={(el) => {
-                ionRefs.current[idx] = el;
-              }}
-              position={[-1.5, BASE_POSITIONS[idx].y, BASE_POSITIONS[idx].z]}
-            >
-              <sphereGeometry args={[0.08, 16, 16]} />
-              <meshStandardMaterial
-                color="#34D399"
-                emissive="#10B981"
-                emissiveIntensity={0.65}
-                roughness={0.2}
-                metalness={0.35}
-              />
-            </mesh>
-          ))}
+          {/* 30 Instanced Luminous Lithium-Ion Spheres */}
+          <instancedMesh ref={instancedRef} args={[undefined, undefined, ION_COUNT]}>
+            <sphereGeometry args={[0.08, 16, 16]} />
+            <meshStandardMaterial
+              color="#FFFFFF"
+              emissive="#10B981"
+              emissiveIntensity={0.35}
+              roughness={0.2}
+              metalness={0.3}
+            />
+          </instancedMesh>
         </group>
       </Float>
 
@@ -213,7 +250,7 @@ export default function Degradation3D({
         trappedCount={trappedCount}
         onSocChange={onSocChange}
       />
-      <OrbitControls enableZoom={false} enablePan={false} />
+      <OrbitControls enableZoom={false} enablePan={false} enableDamping dampingFactor={0.07} />
     </ViewportCanvas>
   );
 }

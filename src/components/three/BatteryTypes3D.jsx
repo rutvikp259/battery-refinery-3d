@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { ContactShadows, Float, OrbitControls, RoundedBox } from '@react-three/drei';
 import ViewportCanvas from './ViewportCanvas';
 import StudioLighting3D from './StudioLighting3D';
+import usePrefersReducedMotion from '../../hooks/usePrefersReducedMotion';
 
 function PouchCellModel() {
   return (
@@ -96,8 +97,14 @@ function CylindricalPackModel() {
         </group>
       ))}
 
-      {/* Laser-welded Pure Nickel Busbar Plate */}
-      <RoundedBox args={[1.58, 0.042, 0.84]} radius={0.015} smoothness={3} position={[0, 0.855, -0.05]}>
+      {/* Molded Polymer Cell Holder Frame + Staggered Spot-Welded Nickel Strips */}
+      <RoundedBox args={[1.64, 0.05, 0.92]} radius={0.02} smoothness={3} position={[0, 0.69, -0.05]}>
+        <meshStandardMaterial color="#181C24" roughness={0.55} metalness={0.18} />
+      </RoundedBox>
+      <RoundedBox args={[1.38, 0.032, 0.16]} radius={0.01} smoothness={2} position={[0, 0.86, -0.35]}>
+        <meshPhysicalMaterial color="#E2E8F0" metalness={0.95} roughness={0.14} clearcoat={0.8} />
+      </RoundedBox>
+      <RoundedBox args={[0.8, 0.032, 0.16]} radius={0.01} smoothness={2} position={[0, 0.86, 0.25]}>
         <meshPhysicalMaterial color="#E2E8F0" metalness={0.95} roughness={0.14} clearcoat={0.8} />
       </RoundedBox>
     </group>
@@ -136,10 +143,15 @@ function TwoWheelerModuleModel() {
         ))
       )}
 
-      {/* Copper-clad Collector Busbar Frame */}
-      <RoundedBox args={[1.88, 0.06, 1.28]} radius={0.02} smoothness={3} position={[0, 0.69, 0.1]}>
-        <meshPhysicalMaterial color="#E57E38" metalness={0.88} roughness={0.22} clearcoat={0.7} />
+      {/* Dielectric Cell Spacer Matrix + Parallel Spot-Welded Copper Ribbon Bars */}
+      <RoundedBox args={[1.88, 0.05, 1.28]} radius={0.02} smoothness={3} position={[0, 0.59, 0.1]}>
+        <meshStandardMaterial color="#181C24" roughness={0.55} metalness={0.15} />
       </RoundedBox>
+      {rows.map((rz, idx) => (
+        <RoundedBox key={idx} args={[1.56, 0.028, 0.12]} radius={0.008} smoothness={2} position={[0, 0.685, rz]}>
+          <meshPhysicalMaterial color="#E57E38" metalness={0.92} roughness={0.2} clearcoat={0.7} />
+        </RoundedBox>
+      ))}
       <RoundedBox args={[0.42, 0.09, 0.3]} radius={0.015} smoothness={2} position={[0.72, 0.74, 0.52]}>
         <meshStandardMaterial color="#18181B" roughness={0.5} />
       </RoundedBox>
@@ -160,12 +172,14 @@ function PrismaticEVModel() {
         <meshPhysicalMaterial color="#1E293B" metalness={0.88} roughness={0.25} clearcoat={0.5} />
       </RoundedBox>
 
-      {/* Tie Compression Rails */}
-      {[-0.64, 0.64].map((yPos, i) => (
-        <RoundedBox key={i} args={[2.12, 0.055, 0.06]} radius={0.015} smoothness={2} position={[0, yPos, 0.76]}>
-          <meshPhysicalMaterial color="#CBD5E1" metalness={0.94} roughness={0.16} />
-        </RoundedBox>
-      ))}
+      {/* Front & Rear Tie Compression Rails */}
+      {[-0.64, 0.64].map((yPos, i) =>
+        [-0.76, 0.76].map((zRail, zi) => (
+          <RoundedBox key={`${i}-${zi}`} args={[2.12, 0.055, 0.06]} radius={0.015} smoothness={2} position={[0, yPos, zRail]}>
+            <meshPhysicalMaterial color="#CBD5E1" metalness={0.94} roughness={0.16} />
+          </RoundedBox>
+        ))
+      )}
 
       {/* Rigid Brushed Aluminium Prismatic Cans */}
       {cellPositions.map((x, idx) => (
@@ -238,18 +252,25 @@ function BusBatteryPackModel() {
         </group>
       ))}
 
-      {/* Main High-Voltage Copper Busbar Trunk */}
+      {/* Main High-Voltage Copper Busbar Trunk + Vertical Riser Standoffs */}
       <RoundedBox args={[2.44, 0.075, 0.24]} radius={0.02} smoothness={3} position={[0, 0.74, 0.45]}>
         <meshPhysicalMaterial color="#E57E38" metalness={0.94} roughness={0.18} clearcoat={0.75} />
       </RoundedBox>
+      {modules.map((mx, idx) => (
+        <RoundedBox key={idx} args={[0.16, 0.12, 0.16]} radius={0.015} smoothness={2} position={[mx, 0.68, 0.45]}>
+          <meshPhysicalMaterial color="#E57E38" metalness={0.94} roughness={0.18} />
+        </RoundedBox>
+      ))}
     </group>
   );
 }
 
 function CellStage({ activeId }) {
   const groupRef = useRef(null);
+  const reducedMotion = usePrefersReducedMotion();
 
   useFrame((state, delta) => {
+    if (reducedMotion) return;
     if (groupRef.current) {
       groupRef.current.rotation.y += delta * 0.3;
       groupRef.current.rotation.x = state.pointer.y * 0.08;
@@ -258,7 +279,7 @@ function CellStage({ activeId }) {
 
   return (
     <group position={[0, -0.05, 0]} scale={0.94}>
-      <Float speed={1.35} rotationIntensity={0.05} floatIntensity={0.12}>
+      <Float speed={reducedMotion ? 0 : 1.35} rotationIntensity={0.05} floatIntensity={0.12}>
         <group ref={groupRef}>
           {activeId === 'mobile' && <PouchCellModel />}
           {activeId === 'laptop' && <CylindricalPackModel />}
@@ -290,7 +311,7 @@ export default function BatteryTypes3D({ activeId = 'mobile' }) {
     >
       <StudioLighting3D sparkleCount={14} sparkleColor="#E57E38" sparkleScale={[4.2, 3.2, 4.2]} />
       <CellStage activeId={activeId} />
-      <OrbitControls enableZoom={false} enablePan={false} />
+      <OrbitControls enableZoom={false} enablePan={false} enableDamping dampingFactor={0.07} />
     </ViewportCanvas>
   );
 }

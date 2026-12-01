@@ -51,7 +51,7 @@ export default class SectionBoundary extends Component {
           </div>
 
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--text-main)] text-xs font-mono font-semibold mb-3">
-            <AlertTriangle className="w-3.5 h-3.5 text-[var(--accent)]" />
+            <AlertTriangle className="w-3.5 h-3.5 text-[var(--accent-ink)]" />
             <span>{this.props.name || 'Section'} Paused</span>
           </div>
 

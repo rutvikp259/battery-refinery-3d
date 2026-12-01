@@ -4,6 +4,7 @@ import { ContactShadows, Float, OrbitControls, RoundedBox } from '@react-three/d
 import * as THREE from 'three';
 import ViewportCanvas from './ViewportCanvas';
 import StudioLighting3D from './StudioLighting3D';
+import usePrefersReducedMotion from '../../hooks/usePrefersReducedMotion';
 
 function createPerforatedMembraneTexture() {
   if (typeof document === 'undefined') return null;
@@ -92,6 +93,7 @@ function LayerStack({ selectedId, spread, scratched }) {
   const spreadRef = useRef(spread ? 1 : 0);
   const refs = useRef({});
   const electrolyteDropsRef = useRef([]);
+  const reducedMotion = usePrefersReducedMotion();
 
   const textures = useMemo(() => {
     return {
@@ -132,21 +134,23 @@ function LayerStack({ selectedId, spread, scratched }) {
       meshGroup.position.y += (highlightLift - meshGroup.position.y) * Math.min(1, delta * 6);
     });
 
-    if (groupRef.current) {
+    if (groupRef.current && !reducedMotion) {
       groupRef.current.rotation.y =
         -0.42 + Math.sin(t * 0.5) * 0.14 + state.pointer.x * 0.12;
       groupRef.current.rotation.x = 0.2 + state.pointer.y * 0.08;
     }
 
-    electrolyteDropsRef.current.forEach((drop, idx) => {
-      if (!drop) return;
-      drop.position.y = Math.sin(t * 1.4 + idx * 1.3) * 0.34;
-    });
+    if (!reducedMotion) {
+      electrolyteDropsRef.current.forEach((drop, idx) => {
+        if (!drop) return;
+        drop.position.y = Math.sin(t * 1.4 + idx * 1.3) * 0.34;
+      });
+    }
   });
 
   return (
     <group position={[0, -0.06, 0]} scale={0.94}>
-      <Float speed={1.2} rotationIntensity={0.04} floatIntensity={0.12}>
+      <Float speed={reducedMotion ? 0 : 1.2} rotationIntensity={0.04} floatIntensity={0.12}>
         <group ref={groupRef} rotation={[0.2, -0.42, 0]}>
           {/* 1. Brushed Stainless Steel Outer Casing */}
           <group
@@ -367,7 +371,7 @@ export default function BatteryAnatomy3D({
     >
       <StudioLighting3D sparkleCount={14} sparkleColor="#E57E38" sparkleScale={[4.2, 3.0, 4.2]} />
       <LayerStack selectedId={selectedId} spread={spread} scratched={scratched} />
-      <OrbitControls enableZoom={false} enablePan={false} />
+      <OrbitControls enableZoom={false} enablePan={false} enableDamping dampingFactor={0.07} />
     </ViewportCanvas>
   );
 }

@@ -5,6 +5,7 @@ import MaterialCrystal3D from '../three/MaterialCrystal3D';
 import GlassStageFrame from '../ui/GlassStageFrame';
 import { chapters } from '../../data/chapters';
 import { products } from '../../data/products';
+import { wakeSection3D } from '../../utils/scrollActivity';
 
 const chapter = chapters[6];
 
@@ -18,9 +19,9 @@ export default function MaterialRecovery() {
     <SectionWrapper id="material-recovery" alt={true}>
       <SectionTitle
         number={chapter.number}
-        label="Final Output"
-        title="5 Pure Battery-Grade Materials"
-        subtitle="Select any recovered crystal or powder below to inspect it in 3D."
+        label="Final Outputs"
+        title="5 Pure Materials for Brand-New Batteries"
+        subtitle="Crystals and powders recovered from old cells go straight back into new batteries — cutting down fresh mining."
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -28,14 +29,14 @@ export default function MaterialRecovery() {
         <GlassStageFrame className="lg:col-span-5 stage-glass overflow-hidden flex flex-col justify-between">
           <div className="relative z-10 h-[280px] sm:h-[320px]">
             <MaterialCrystal3D
-              color={active.id === 'lithium-carbonate' ? '#F8FAFC' : active.color}
+              color={active.id === 'lithium-carbonate' ? '#E6ECF2' : active.color}
               isPowder={isPowder}
             />
           </div>
 
           <div className="relative z-10 p-5 border-t border-[var(--border-line)] space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-[var(--bg-deep)] text-[var(--accent)] text-xs font-semibold">
+              <span className="px-2.5 py-0.5 rounded-full bg-[var(--bg-deep)] text-[var(--accent-on-deep)] text-xs font-semibold">
                 {active.name} · {active.use}
               </span>
               <span className="font-mono text-xs text-[var(--text-muted)]">{active.formula}</span>
@@ -54,7 +55,11 @@ export default function MaterialRecovery() {
               <button
                 key={mat.id}
                 type="button"
-                onClick={() => setSelectedIdx(idx)}
+                onClick={(e) => {
+                  wakeSection3D(e.currentTarget);
+                  setSelectedIdx(idx);
+                }}
+                aria-pressed={isSelected}
                 className={`tactile-btn p-4 rounded-2xl border text-left cursor-pointer flex flex-col justify-between ${
                   isSelected
                     ? 'bg-[var(--bg-deep)] text-[var(--text-on-deep)] border-[var(--bg-deep)] shadow-md'
@@ -81,7 +86,7 @@ export default function MaterialRecovery() {
                 <div
                   className={`mt-3 pt-2 border-t text-[11px] font-medium ${
                     isSelected
-                      ? 'border-[var(--border-deep)] text-[var(--accent)]'
+                      ? 'border-[var(--border-deep)] text-[var(--accent-on-deep)]'
                       : 'border-[var(--border-line)] text-[var(--text-muted)]'
                   }`}
                 >

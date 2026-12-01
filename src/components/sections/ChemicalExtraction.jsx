@@ -6,6 +6,7 @@ import SectionTitle from '../ui/SectionTitle';
 import ChemicalTank3D from '../three/ChemicalTank3D';
 import GlassStageFrame from '../ui/GlassStageFrame';
 import { chapters } from '../../data/chapters';
+import { wakeSection3D } from '../../utils/scrollActivity';
 
 const chapter = chapters[5];
 
@@ -99,9 +100,9 @@ export default function ChemicalExtraction() {
     <SectionWrapper id="chemical-extraction">
       <SectionTitle
         number={chapter.number}
-        label="Hydrometallurgy"
+        label="Liquid Metal Washing"
         title="Separating Metals Like Oil on Water"
-        subtitle="Step through 5 stages to watch oil-and-water solvent extraction isolate pure metals."
+        subtitle="Dissolve black powder into liquid, filter out carbon first, then lift each pure metal out one by one."
       />
 
       {/* Simple Stage Buttons */}
@@ -112,7 +113,11 @@ export default function ChemicalExtraction() {
             <button
               key={st.id}
               type="button"
-              onClick={() => selectStage(idx)}
+              onClick={(e) => {
+                wakeSection3D(e.currentTarget);
+                selectStage(idx);
+              }}
+              aria-pressed={active}
               className={`tactile-btn p-3.5 rounded-2xl border text-left cursor-pointer ${
                 active
                   ? 'bg-[var(--bg-deep)] text-[var(--text-on-deep)] border-[var(--bg-deep)] shadow-md'
@@ -121,7 +126,7 @@ export default function ChemicalExtraction() {
             >
               <div
                 className={`font-mono text-[11px] font-bold ${
-                  active ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'
+                  active ? 'text-[var(--accent-on-deep)]' : 'text-[var(--text-muted)]'
                 }`}
               >
                 Step {st.step}
@@ -137,8 +142,12 @@ export default function ChemicalExtraction() {
         <GlassStageFrame className="lg:col-span-5 stage-glass overflow-hidden flex flex-col justify-between relative">
           <button
             type="button"
-            onClick={() => setAutoPlay((p) => !p)}
-            className={`tactile-btn absolute top-3.5 left-3.5 z-20 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold shadow-md cursor-pointer ${
+            onClick={(e) => {
+              if (!autoPlay) wakeSection3D(e.currentTarget);
+              setAutoPlay((p) => !p);
+            }}
+            aria-pressed={autoPlay}
+            className={`tactile-btn absolute top-3.5 left-3.5 max-w-[calc(100%-8.5rem)] z-20 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold shadow-md cursor-pointer ${
               autoPlay
                 ? 'bg-[var(--accent)] text-[var(--accent-text)]'
                 : 'bg-[var(--bg-deep)] text-[var(--text-on-deep)]'

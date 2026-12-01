@@ -6,6 +6,7 @@ import SectionTitle from '../ui/SectionTitle';
 import LabScene3D from '../three/LabScene3D';
 import GlassStageFrame from '../ui/GlassStageFrame';
 import { chapters } from '../../data/chapters';
+import { wakeSection3D } from '../../utils/scrollActivity';
 
 const chapter = chapters[0];
 
@@ -25,9 +26,9 @@ const LAB_STATIONS = [
     step: '01',
     Icon: FlaskConical,
     label: 'Testing Lab',
-    title: 'Elemental Assay Bench',
-    summary: 'Scanners read exact Lithium, Cobalt, Nickel, and Manganese percentages.',
-    equipment: ['XRF Screening', 'ICP-OES Purity', 'Sample Vials'],
+    title: 'Metal Value Check',
+    summary: 'Lab scanners measure exact Lithium, Cobalt, Nickel, and Manganese percentages.',
+    equipment: ['Metal Ratio Scan', 'Purity Check', 'Sample Vials'],
     whyItMatters: 'Phones hold ~30% cobalt vs ~2.5% in EVs — guiding each batch recipe.',
   },
   {
@@ -35,20 +36,20 @@ const LAB_STATIONS = [
     step: '02',
     Icon: Wind,
     label: 'Fume Hood',
-    title: 'Fume-Hood Wet Prep',
-    summary: 'Acid dissolution runs safely under ventilated optical glass.',
-    equipment: ['Glass Sash', 'Exhaust Turbine', 'Wet Scrubber'],
-    whyItMatters: 'Scales acid-dissolution recipes safely before factory batching.',
+    title: 'Sealed Vapor Hood',
+    summary: 'Small sample dissolving runs safely behind ventilated glass that traps fumes.',
+    equipment: ['Sealed Glass Vent', 'Exhaust Fan', 'Vapor Trap'],
+    whyItMatters: 'Tests chemical washing recipes safely before running full factory batches.',
   },
   {
     id: 'radiation',
     step: '03',
     Icon: ShieldCheck,
-    label: 'Radiation Lab',
-    title: 'Hazard Screening Gate',
-    summary: 'Incoming battery crates pass radiation checks prior to shredding.',
+    label: 'Safety Scan',
+    title: 'Incoming Safety Gate',
+    summary: 'Every crate passes an automated hazard and safety scan before shredding.',
     equipment: ['Ring Scanner', 'Safety Gate', 'Intake Check'],
-    whyItMatters: 'Keeps recovered salts clean and plant lines hazard-free.',
+    whyItMatters: 'Catches leaks or foreign contaminants early to keep recovered metals clean.',
   },
 ];
 
@@ -79,9 +80,9 @@ export default function IntroLabs() {
     <SectionWrapper id="intro" alt={true}>
       <SectionTitle
         number={chapter.number}
-        label="Where Everything Starts"
-        title="Testing & Radiation Labs"
-        subtitle="Select a station or launch the tour to inspect each lab unit in 3D."
+        label="Where It Begins"
+        title="Safety Scan & Testing Lab"
+        subtitle="Before opening old batteries, scientists scan them for safety and check how much metal is inside."
       />
 
       {/* Station Tabs + Auto Tour Controls */}
@@ -94,7 +95,11 @@ export default function IntroLabs() {
               <button
                 key={station.id}
                 type="button"
-                onClick={() => selectStation(station.id)}
+                aria-pressed={isSelected}
+                onClick={(e) => {
+                  wakeSection3D(e.currentTarget);
+                  selectStation(station.id);
+                }}
                 className={`tactile-btn inline-flex items-center gap-2 px-4 py-2 rounded-full border text-xs sm:text-sm font-semibold cursor-pointer ${
                   isSelected
                     ? 'bg-[var(--bg-deep)] text-[var(--text-on-deep)] border-[var(--bg-deep)] shadow-sm'
@@ -111,7 +116,11 @@ export default function IntroLabs() {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setAutoTour((prev) => !prev)}
+            aria-pressed={autoTour}
+            onClick={(e) => {
+              if (!autoTour) wakeSection3D(e.currentTarget);
+              setAutoTour((prev) => !prev);
+            }}
             className={`tactile-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold cursor-pointer ${
               autoTour
                 ? 'bg-[var(--accent)] text-[var(--accent-text)]'
@@ -153,7 +162,7 @@ export default function IntroLabs() {
               transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
               className="space-y-4"
             >
-              <div className="inline-flex w-fit px-2.5 py-0.5 rounded-full bg-[var(--bg-deep)] text-[var(--accent)] font-mono text-xs font-bold">
+              <div className="inline-flex w-fit px-2.5 py-0.5 rounded-full bg-[var(--bg-deep)] text-[var(--accent-on-deep)] font-mono text-xs font-bold">
                 Station {activeStation.step}
               </div>
               <h3 className="text-xl sm:text-2xl font-bold text-[var(--text-main)]">

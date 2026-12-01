@@ -7,6 +7,7 @@ import AutomationPlant3D from '../three/AutomationPlant3D';
 import EnergyFlowCanvas from '../three/EnergyFlowCanvas';
 import GlassStageFrame from '../ui/GlassStageFrame';
 import { chapters } from '../../data/chapters';
+import { wakeSection3D } from '../../utils/scrollActivity';
 
 const pilotChapter = chapters[9];
 const autoChapter = chapters[10];
@@ -15,7 +16,7 @@ const SCALE_DATA = [
   { stage: '2020 Lab', score: 16, label: 'Gram Scale R&D', fill: '#64748B' },
   { stage: '2022 Pilot', score: 42, label: '50 kg/day (~18 tons/yr)', fill: '#3B82F6' },
   { stage: 'Commercial', score: 74, label: '5,000 tons/yr', fill: '#0EA5E9' },
-  { stage: 'Goal', score: 100, label: '1,00,000 metric tons', fill: 'var(--accent)' },
+  { stage: 'Goal', score: 100, label: '1,00,000 metric tons', fill: 'var(--accent-ink)' },
 ];
 
 const CHEMISTRY_RECIPES = {
@@ -49,26 +50,26 @@ const SOP_STEPS = [
   {
     step: '01',
     Icon: FlaskConical,
-    title: 'Bag-Up & Lab Assay',
-    desc: 'Daily black mass differs (say 20% cobalt vs 2.5%). The bag-up feeder charges the slurry tank while the lab tests the batch.',
+    title: 'Bag-Up & Lab Check',
+    desc: 'Daily black powder varies (say 20% cobalt vs 2.5%). A sealed feeder loads the mixing tank while the lab tests the batch.',
   },
   {
     step: '02',
     Icon: Cpu,
-    title: 'SCADA Reads Lab Data',
-    desc: 'The PLC control panel fetches lab assay numbers automatically and loads the chemistry-agnostic batch equation.',
+    title: 'Auto Recipe Computer',
+    desc: 'The control screen reads lab test numbers automatically and prepares the exact heating and liquid recipe for any cell type.',
   },
   {
     step: '03',
     Icon: Sliders,
-    title: '6 kL Steam Boiler Reactors',
-    desc: 'Automated SOP controls acid dosing, water ratio, and reactor temperature across 6 kL steam-heated leaching tanks.',
+    title: 'Heated 6 kL Mixing Tanks',
+    desc: 'Steam-heated steel tanks dissolve the powder at the right temperature and acid dose with no manual handling.',
   },
   {
     step: '04',
     Icon: Wrench,
-    title: 'Filter Press & FRP Recovery',
-    desc: 'Filter press captures pure Graphite first; clarified liquid flows down blue FRP pipes to lower-floor extraction tanks.',
+    title: 'Filter Carbon & Pipes',
+    desc: 'Filter presses catch pure black graphite first; clean metal liquid flows downstairs through custom acid-proof blue pipes.',
   },
 ];
 
@@ -81,9 +82,9 @@ export default function SmartAutomation() {
       <SectionWrapper id="pilot-plant">
         <SectionTitle
           number={pilotChapter.number}
-          label="Scale Journey"
-          title="2 Years Lab → 1 Year Pilot → Full Plant"
-          subtitle="Proven step by step in-house from grams to 5,000 tons per year."
+          label="How It Grew"
+          title="From Small Lab Jars to Full Scale"
+          subtitle="Proven step by step in-house: 2 years in lab jars, 1 year at 50 kg/day, then 5,000 tons/year."
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -128,9 +129,9 @@ export default function SmartAutomation() {
           <div className="lg:col-span-5 clean-card p-5 sm:p-6 flex flex-col justify-between">
             <div className="mb-3">
               <div className="text-xs font-semibold text-[var(--text-muted)]">Growth Journey</div>
-              <h4 className="text-base font-bold text-[var(--text-main)] mt-0.5">
+              <h3 className="text-base font-bold text-[var(--text-main)] mt-0.5">
                 From Grams → 50 kg/day → 5,000 → 1,00,000 Tons
-              </h4>
+              </h3>
             </div>
 
             <div className="h-44 w-full">
@@ -169,21 +170,25 @@ export default function SmartAutomation() {
       <SectionWrapper id="automation" alt={true}>
         <SectionTitle
           number={autoChapter.number}
-          label="Smart Factory SCADA"
-          title="Automated Control for Any Battery Mix"
-          subtitle="Switch chemistry below or click a zone to inspect the 3D PLC & FRP plant."
+          label="Smart Factory Control"
+          title="One System for Any Battery Mix"
+          subtitle="Pick a battery chemistry below or click a step to see how the control computer adapts automatically."
         />
 
         {/* Pure 3D Plant Automation Digital Twin */}
         <GlassStageFrame tiltStrength={2.2} className="stage-glass overflow-hidden mb-8 relative">
-          <div className="absolute top-3.5 left-3.5 z-20 flex items-center gap-1.5 flex-wrap">
+          <div className="absolute top-3.5 left-3.5 right-32 z-20 flex items-center gap-1.5 flex-wrap">
             {Object.values(CHEMISTRY_RECIPES).map((rec) => {
               const isSelected = rec.id === chemistry;
               return (
                 <button
                   key={rec.id}
                   type="button"
-                  onClick={() => setChemistry(rec.id)}
+                  onClick={(e) => {
+                    wakeSection3D(e.currentTarget);
+                    setChemistry(rec.id);
+                  }}
+                  aria-pressed={isSelected}
                   className={`px-3 py-1 rounded-full text-xs font-mono font-bold cursor-pointer transition-all ${
                     isSelected
                       ? 'bg-[var(--accent)] text-[var(--accent-text)] shadow-sm'
@@ -206,31 +211,35 @@ export default function SmartAutomation() {
             const Icon = item.Icon;
             const isSelected = idx === activeStep;
             return (
-              <button
-                key={item.step}
-                type="button"
-                onClick={() => setActiveStep(idx)}
-                className={`tactile-btn text-left p-5 rounded-2xl border cursor-pointer transition-all ${
-                  isSelected
-                    ? 'bg-[var(--bg-deep)] text-[var(--text-on-deep)] border-[var(--accent)] shadow-md ring-1 ring-[var(--accent)]'
-                    : 'clean-card text-[var(--text-main)] hover:border-[var(--text-muted)]'
-                }`}
-              >
-                <div className="flex items-center justify-between mb-3">
-                  <span
-                    className={`font-mono text-xs font-bold ${
-                      isSelected ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'
-                    }`}
-                  >
-                    Step {item.step}
-                  </span>
-                  <div
-                    className={`w-8 h-8 rounded-lg flex items-center justify-center ${
-                      isSelected
-                        ? 'bg-[var(--accent)] text-[var(--accent-text)]'
-                        : 'bg-[var(--bg-deep)] text-[var(--accent)]'
-                    }`}
-                  >
+                <button
+                  key={item.step}
+                  type="button"
+                  onClick={(e) => {
+                    wakeSection3D(e.currentTarget);
+                    setActiveStep(idx);
+                  }}
+                  aria-pressed={isSelected}
+                  className={`tactile-btn text-left p-5 rounded-2xl border cursor-pointer transition-all ${
+                    isSelected
+                      ? 'bg-[var(--bg-deep)] text-[var(--text-on-deep)] border-[var(--accent)] shadow-md ring-1 ring-[var(--accent)]'
+                      : 'clean-card text-[var(--text-main)] hover:border-[var(--text-muted)]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-3">
+                    <span
+                      className={`font-mono text-xs font-bold ${
+                        isSelected ? 'text-[var(--accent-on-deep)]' : 'text-[var(--text-muted)]'
+                      }`}
+                    >
+                      Step {item.step}
+                    </span>
+                    <div
+                      className={`w-8 h-8 rounded-lg flex items-center justify-center ${
+                        isSelected
+                          ? 'bg-[var(--accent)] text-[var(--accent-text)]'
+                          : 'bg-[var(--bg-deep)] text-[var(--accent-on-deep)]'
+                      }`}
+                    >
                     <Icon className="w-4 h-4" />
                   </div>
                 </div>
@@ -258,21 +267,21 @@ export default function SmartAutomation() {
 
           <div className="relative z-10 md:col-span-8">
             <span className="px-3 py-1 rounded-full bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold">
-              100% Built In-House · Click for SCADA Flow Pulse
+              100% Built On-Site · Tap Card for Flow Pulse
             </span>
-            <h4 className="text-lg sm:text-xl font-bold text-[var(--text-on-deep)] mt-3 mb-2">
+            <h3 className="text-lg sm:text-xl font-bold text-[var(--text-on-deep)] mt-3 mb-2">
               Even the Blue Pipes, Tanks &amp; Molds Are Made On-Site
-            </h4>
+            </h3>
             <p className="text-sm text-[var(--text-on-deep-muted)] leading-relaxed">
-              Except for industrial filter presses and steam-heated reactors, the team molds its own
-              acid-proof fiberglass (FRP / vinyl-ester FRV) tanks, extraction boxes, and blue
-              process pipes — with a massive back-end chemical recovery floor right underneath.
+              Aside from industrial filter presses and heated steel reactors, the team molds its own
+              acid-proof fiberglass tanks, separation boxes, and blue process pipes — connected to a
+              chemical recovery floor right underneath.
             </p>
           </div>
           <div className="relative z-10 md:col-span-4 grid grid-cols-2 gap-3">
             <div className="p-3.5 rounded-xl bg-black/35 border border-[var(--border-deep)]">
               <div className="text-[11px] text-[var(--text-on-deep-muted)]">Batch Reactor</div>
-              <div className="text-xl font-bold font-mono text-[var(--accent)] mt-0.5">6 kL</div>
+              <div className="text-xl font-bold font-mono text-[var(--accent-on-deep)] mt-0.5">6 kL</div>
             </div>
             <div className="p-3.5 rounded-xl bg-black/35 border border-[var(--border-deep)]">
               <div className="text-[11px] text-[var(--text-on-deep-muted)]">Supported Cells</div>

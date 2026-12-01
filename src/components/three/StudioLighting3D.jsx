@@ -1,5 +1,6 @@
 import { Environment, Lightformer, Sparkles } from '@react-three/drei';
 import * as THREE from 'three';
+import usePrefersReducedMotion from '../../hooks/usePrefersReducedMotion';
 
 /**
  * Diffused natural product photography lighting rig (100% procedural, zero external HDR).
@@ -11,6 +12,7 @@ export default function StudioLighting3D({
   sparkleCount = 12,
   sparkleScale = [5, 3, 4],
 }) {
+  const reducedMotion = usePrefersReducedMotion();
   return (
     <>
       <ambientLight intensity={0.28} />
@@ -19,7 +21,7 @@ export default function StudioLighting3D({
       <directionalLight position={[-5, 3, -3.5]} intensity={0.75} color="#DBEAFE" />
       <pointLight position={[0, 2.8, 4.2]} intensity={0.25} color="#FFFFFF" />
 
-      <Environment resolution={64} frames={1}>
+      <Environment resolution={32} frames={1}>
         {/* Deep neutral studio tent so dark metals stay rich & glossy instead of hazy grey */}
         <mesh scale={30}>
           <sphereGeometry args={[1, 16, 16]} />
@@ -65,7 +67,7 @@ export default function StudioLighting3D({
         </group>
       </Environment>
 
-      {sparkles && (
+      {sparkles && !reducedMotion && (
         <Sparkles
           count={sparkleCount}
           scale={sparkleScale}

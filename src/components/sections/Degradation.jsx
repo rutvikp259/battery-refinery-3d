@@ -5,6 +5,7 @@ import SectionTitle from '../ui/SectionTitle';
 import Degradation3D from '../three/Degradation3D';
 import GlassStageFrame from '../ui/GlassStageFrame';
 import { chapters } from '../../data/chapters';
+import { wakeSection3D } from '../../utils/scrollActivity';
 
 const chapter = chapters[3];
 
@@ -49,9 +50,9 @@ export default function Degradation() {
     <SectionWrapper id="degradation">
       <SectionTitle
         number={chapter.number}
-        label="Ion Physics"
-        title="Why Capacity Drops & 80% Charges Fast"
-        subtitle="When 20% of lithium ions stay trapped and stop returning, EV life ends — and recycling begins."
+        label="How Batteries Age"
+        title="Why Batteries Wear Out (And Why 80% Charges Fast)"
+        subtitle="Like people crossing a lake to find empty chairs — once 20% stop coming back, a car battery retires and recycling begins."
       />
 
       <GlassStageFrame tiltStrength={2.0} className="stage-glass overflow-hidden mb-8">
@@ -62,7 +63,11 @@ export default function Degradation() {
               <button
                 key={key}
                 type="button"
-                onClick={() => setMode(key)}
+                aria-pressed={mode === key}
+                onClick={(e) => {
+                  wakeSection3D(e.currentTarget);
+                  setMode(key);
+                }}
                 className={`tactile-btn px-3.5 py-1.5 rounded-full border text-xs font-semibold cursor-pointer ${
                   mode === key
                     ? 'bg-[var(--accent)] text-[var(--accent-text)] border-[var(--accent)] shadow-sm'
@@ -92,7 +97,11 @@ export default function Degradation() {
 
           <button
             type="button"
-            onClick={() => setSolidState((s) => !s)}
+            aria-pressed={solidState}
+            onClick={(e) => {
+              wakeSection3D(e.currentTarget);
+              setSolidState((s) => !s);
+            }}
             className={`tactile-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border text-xs font-semibold cursor-pointer ${
               solidState
                 ? 'bg-[var(--accent)] text-[var(--accent-text)] border-[var(--accent)] shadow-sm'
@@ -135,7 +144,7 @@ export default function Degradation() {
               </div>
               <div className="p-3.5 rounded-2xl bg-[var(--bg-deep)] border border-[var(--border-deep)]">
                 <div className="text-[11px] font-medium text-[var(--text-on-deep-muted)]">Battery Health</div>
-                <div className="text-xl font-bold font-mono text-[var(--accent)] tabular-nums mt-0.5">
+                <div className="text-xl font-bold font-mono text-[var(--accent-on-deep)] tabular-nums mt-0.5">
                   {healthPct}%
                 </div>
               </div>
@@ -151,7 +160,7 @@ export default function Degradation() {
               {atEol ? (
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-rose-500" />
               ) : (
-                <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-[var(--accent)]" />
+                <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-[var(--accent-ink)]" />
               )}
               <div>
                 {atEol

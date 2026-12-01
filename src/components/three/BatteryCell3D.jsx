@@ -1,9 +1,14 @@
+/*!
+ * SPDX-License-Identifier: Apache-2.0
+ * Author: Rutvik Patel (https://github.com/rutvikp259/battery-refinery-3d)
+ */
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { ContactShadows, Float, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import ViewportCanvas from './ViewportCanvas';
 import StudioLighting3D from './StudioLighting3D';
+import usePrefersReducedMotion from '../../hooks/usePrefersReducedMotion';
 import { useApp } from '../../hooks/useApp';
 import { isDarkColor, mixHex } from '../../utils/colorUtils';
 
@@ -268,6 +273,7 @@ function CellAssembly({ mode, swatches }) {
   const ionRefs = useRef([]);
   const haloMeshRef = useRef(null);
   const haloMatRef = useRef(null);
+  const reducedMotion = usePrefersReducedMotion();
 
   const sw0 = swatches?.[0] || '#000000';
   const sw1 = swatches?.[1] || '#1C0F29';
@@ -310,7 +316,7 @@ function CellAssembly({ mode, swatches }) {
   }, [sharedTextures, geometries]);
 
   useFrame((state, delta) => {
-    const t = state.clock.elapsedTime;
+    const t = reducedMotion ? 0 : state.clock.elapsedTime;
     const targetOpen = mode === 'closed' ? 0 : 1;
     const targetFlow = mode === 'flow' ? 1 : 0;
 
@@ -320,7 +326,7 @@ function CellAssembly({ mode, swatches }) {
     const o = openAmt.current;
     const f = flowAmt.current;
 
-    if (rootRef.current) {
+    if (rootRef.current && !reducedMotion) {
       const closedYaw = Math.sin(t * 0.42) * 0.32 + state.pointer.x * 0.24;
       const openYaw = Math.sin(t * 0.36) * 0.14 + state.pointer.x * 0.22;
       const targetYaw = THREE.MathUtils.lerp(closedYaw, openYaw, o);
@@ -428,7 +434,7 @@ function CellAssembly({ mode, swatches }) {
 
   return (
     <group position={[0, -0.02, 0]} scale={0.86}>
-      <Float speed={1.25} rotationIntensity={0.04} floatIntensity={0.08}>
+      <Float speed={reducedMotion ? 0 : 1.25} rotationIntensity={0.04} floatIntensity={0.08}>
         <instancedMesh ref={haloMeshRef} args={[null, null, CYMATIC_COUNT]}>
           <sphereGeometry args={[0.022, 8, 8]} />
           <meshBasicMaterial
@@ -655,7 +661,7 @@ export default function BatteryCell3D({ mode = 'closed', isOpen, exploded = fals
     >
       <StudioLighting3D sparkleCount={8} sparkleColor={accentColor} sparkleScale={[3.6, 3.0, 3.6]} />
       <CellAssembly mode={resolvedMode} swatches={swatches} />
-      <OrbitControls enableZoom={false} enablePan={false} />
+      <OrbitControls enableZoom={false} enablePan={false} enableDamping dampingFactor={0.07} />
     </ViewportCanvas>
   );
 }

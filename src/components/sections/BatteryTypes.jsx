@@ -8,13 +8,14 @@ import BatteryTypes3D from '../three/BatteryTypes3D';
 import GlassStageFrame from '../ui/GlassStageFrame';
 import { chapters } from '../../data/chapters';
 import { batteryTypes } from '../../data/batteryTypes';
+import { wakeSection3D } from '../../utils/scrollActivity';
 
 const chapter = chapters[1];
 const byApplication = batteryTypes?.byApplication || [];
 const byChemistry = batteryTypes?.byChemistry || [];
 
 const COBALT_CHART_DATA = [
-  { name: 'Mobile (LCO)', cobalt: 30, fill: 'var(--accent)' },
+  { name: 'Mobile (LCO)', cobalt: 30, fill: 'var(--accent-ink)' },
   { name: 'Laptop', cobalt: 20, fill: '#3B82F6' },
   { name: '2-Wheeler', cobalt: 10, fill: '#64748B' },
   { name: '4W EV (NMC)', cobalt: 2.5, fill: '#22C55E' },
@@ -54,9 +55,9 @@ export default function BatteryTypes() {
     <SectionWrapper id="battery-types">
       <SectionTitle
         number={chapter.number}
-        label="100+ Varieties"
-        title="Battery Formats & Chemistries"
-        subtitle="Compare five real-world cell shapes and four core lithium chemistries in 3D."
+        label="100+ Shapes"
+        title="Everyday Battery Shapes & Recipes"
+        subtitle="Different devices pack different battery shapes and cobalt levels — which decides how recyclers process them."
       />
 
       {/* Interactive 3D Cell Gallery + Tour Controls */}
@@ -68,7 +69,11 @@ export default function BatteryTypes() {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => handleSelect(item.id)}
+                aria-pressed={isSelected}
+                onClick={(e) => {
+                  wakeSection3D(e.currentTarget);
+                  handleSelect(item.id);
+                }}
                 className={`tactile-btn px-4 py-2 rounded-full border text-xs sm:text-sm font-semibold cursor-pointer ${
                   isSelected
                     ? 'bg-[var(--bg-deep)] text-[var(--text-on-deep)] border-[var(--bg-deep)] shadow-sm'
@@ -83,7 +88,11 @@ export default function BatteryTypes() {
 
         <button
           type="button"
-          onClick={() => setAutoCycle((p) => !p)}
+          aria-pressed={autoCycle}
+          onClick={(e) => {
+            if (!autoCycle) wakeSection3D(e.currentTarget);
+            setAutoCycle((p) => !p);
+          }}
           className={`tactile-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold cursor-pointer ${
             autoCycle
               ? 'bg-[var(--accent)] text-[var(--accent-text)]'
@@ -178,7 +187,7 @@ export default function BatteryTypes() {
               <span className="text-xl font-bold text-[var(--text-main)]">
                 {chem.abbreviation}
               </span>
-              <span className="font-mono text-xs text-[var(--accent)]">{chem.cobaltContent}</span>
+              <span className="font-mono text-xs font-semibold text-[var(--accent-ink)]">{chem.cobaltContent}</span>
             </div>
             <div className="text-xs font-semibold text-[var(--text-main)]">{chem.fullName}</div>
             <div className="text-xs text-[var(--text-muted)]">{chem.primaryUse}</div>

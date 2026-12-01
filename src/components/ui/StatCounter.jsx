@@ -3,13 +3,18 @@ import { useInView } from '../../hooks/useInView';
 
 export default function StatCounter({ value, unit, label, note }) {
   const { ref, hasBeenInView } = useInView({ threshold: 0.05 });
-  const [displayValue, setDisplayValue] = useState(value);
+  const [displayValue, setDisplayValue] = useState(0);
 
   useEffect(() => {
     if (!hasBeenInView || typeof value !== 'number') return;
 
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const id = requestAnimationFrame(() => setDisplayValue(value));
+      return () => cancelAnimationFrame(id);
+    }
+
     let frameId;
-    const duration = 900;
+    const duration = 850;
     const start = performance.now();
 
     const tick = (now) => {

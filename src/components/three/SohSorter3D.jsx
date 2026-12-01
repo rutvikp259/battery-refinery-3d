@@ -4,6 +4,7 @@ import { ContactShadows, OrbitControls, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
 import ViewportCanvas from './ViewportCanvas';
 import StudioLighting3D from './StudioLighting3D';
+import usePrefersReducedMotion from '../../hooks/usePrefersReducedMotion';
 
 const BIN_LAYOUT = [
   { id: 'high', x: -1.8, color: '#22C55E', fillCount: 6 },
@@ -42,6 +43,16 @@ function SorterCamera({ selectedId, controlsRef }) {
     desiredTarget.current.set(...cfg.target);
     animating.current = true;
   }, [selectedId]);
+
+  useEffect(() => {
+    const controls = controlsRef?.current;
+    if (!controls) return undefined;
+    const cancel = () => {
+      animating.current = false;
+    };
+    controls.addEventListener('start', cancel);
+    return () => controls.removeEventListener('start', cancel);
+  }, [controlsRef]);
 
   useFrame((state, delta) => {
     if (!animating.current || !controlsRef.current) return;
@@ -98,6 +109,7 @@ function SorterLine({ selectedId }) {
   const activeBinXRef = useRef(-0.6);
 
   const chuteGeo = useMemo(() => createShredChuteGeometry(), []);
+  const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     return () => chuteGeo.dispose();
@@ -109,6 +121,7 @@ function SorterLine({ selectedId }) {
   }, [selectedId]);
 
   useFrame((state) => {
+    if (reducedMotion) return;
     const t = state.clock.elapsedTime;
     const cycle = (t * 0.35) % 1;
 
@@ -158,18 +171,37 @@ function SorterLine({ selectedId }) {
         <meshPhysicalMaterial color="#181C24" metalness={0.82} roughness={0.32} clearcoat={0.35} />
       </RoundedBox>
 
-      {/* Conveyor Feed Track */}
+      {/* Conveyor Feed Track + Steel Support Stanchions */}
       <RoundedBox args={[3.45, 0.13, 0.68]} radius={0.03} smoothness={3} position={[-0.75, 0.4, -1.05]}>
         <meshPhysicalMaterial color="#334155" metalness={0.8} roughness={0.28} />
       </RoundedBox>
+      {[-2.25, -0.75, 0.75].map((lx, idx) => (
+        <RoundedBox key={idx} args={[0.1, 0.9, 0.12]} radius={0.02} smoothness={2} position={[lx, -0.08, -1.05]}>
+          <meshPhysicalMaterial color="#475569" metalness={0.85} roughness={0.26} />
+        </RoundedBox>
+      ))}
 
-      {/* Overhead Aluminum Extrusion Gantry Beam + Moving Servo Carriage */}
+      {/* Overhead Aluminum Extrusion Gantry Beam, 4 Grounded Columns & Moving Servo Carriage */}
+      {[-2.18, 2.18].map((gx) =>
+        [-0.3, -0.2].map((gz, ci) => (
+          <RoundedBox key={`${gx}-${ci}`} args={[0.09, 1.72, 0.09]} radius={0.02} smoothness={2} position={[gx, 0.34, gz]}>
+            <meshPhysicalMaterial color="#64748B" metalness={0.9} roughness={0.22} />
+          </RoundedBox>
+        ))
+      )}
       <RoundedBox args={[4.5, 0.11, 0.16]} radius={0.025} smoothness={3} position={[0, 1.18, -0.25]}>
         <meshPhysicalMaterial color="#94A3B8" metalness={0.92} roughness={0.18} clearcoat={0.6} />
       </RoundedBox>
-      <RoundedBox ref={trolleyRef} args={[0.32, 0.18, 0.24]} radius={0.03} smoothness={3} position={[0, 1.16, -0.25]}>
-        <meshPhysicalMaterial color="#E57E38" metalness={0.88} roughness={0.2} clearcoat={0.7} />
-      </RoundedBox>
+      <group ref={trolleyRef} position={[0, 1.16, -0.25]}>
+        <RoundedBox args={[0.32, 0.18, 0.24]} radius={0.03} smoothness={3}>
+          <meshPhysicalMaterial color="#E57E38" metalness={0.88} roughness={0.2} clearcoat={0.7} />
+        </RoundedBox>
+        {/* Vertical Z-Axis Telescoping Mast Reaching Down to Cell Track */}
+        <mesh position={[0, -0.28, 0]}>
+          <cylinderGeometry args={[0.03, 0.03, 0.48, 12]} />
+          <meshPhysicalMaterial color="#E2E8F0" metalness={0.94} roughness={0.14} />
+        </mesh>
+      </group>
 
       {/* SOH Testing Scanner Arch (x = 0, z = -1.05) */}
       <group position={[0, 0.85, -1.05]}>
@@ -220,12 +252,12 @@ function SorterLine({ selectedId }) {
         </mesh>
       </group>
 
-      {/* 4 Chamfered SOH Bins + Conical Shred Chute */}
+      {/* 4 Grounded Chamfered SOH Bins + Conical Shred Chute */}
       {BIN_LAYOUT.map((bin) => {
         const isActive = bin.id === selectedId;
         const isShred = bin.id === 'eol';
         return (
-          <group key={bin.id} position={[bin.x, isActive ? -0.14 : -0.22, 0.55]}>
+          <group key={bin.id} position={[bin.x, -0.24, 0.55]}>
             {isShred ? (
               <mesh geometry={chuteGeo}>
                 <meshPhysicalMaterial
@@ -268,7 +300,24 @@ function SorterLine({ selectedId }) {
               </RoundedBox>
             )}
 
-            <PackedCells color={bin.color} count={bin.fillCount} />
+            {isShred ? (
+              <group position={[0, -0.06, 0]}>
+                {[-0.14, 0.04, 0.16].map((sx, idx) => (
+                  <RoundedBox
+                    key={idx}
+                    args={[0.16, 0.08, 0.14]}
+                    radius={0.01}
+                    smoothness={2}
+                    position={[sx, idx * 0.04, (idx - 1) * 0.09]}
+                    rotation={[0.4 + idx * 0.6, idx * 0.8, 0.3]}
+                  >
+                    <meshPhysicalMaterial color={bin.color} metalness={0.78} roughness={0.28} />
+                  </RoundedBox>
+                ))}
+              </group>
+            ) : (
+              <PackedCells color={bin.color} count={bin.fillCount} />
+            )}
           </group>
         );
       })}
@@ -301,7 +350,9 @@ export default function SohSorter3D({ selectedId = 'mid' }) {
       <OrbitControls
         ref={controlsRef}
         target={CAMERA_TARGETS.mid.target}
-        enableZoom={true}
+        enableZoom={false}
+        enableDamping
+        dampingFactor={0.07}
         minDistance={2.6}
         maxDistance={8.5}
         maxPolarAngle={Math.PI / 2.05}

@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import ViewportCanvas from './ViewportCanvas';
 import { useApp } from '../../hooks/useApp';
+import usePrefersReducedMotion from '../../hooks/usePrefersReducedMotion';
 
 const VERTEX_SHADER = `
   varying vec2 vUv;
@@ -86,7 +87,7 @@ const FRAGMENT_SHADER = `
   }
 `;
 
-function SilkPlane({ swatches, isDark }) {
+function SilkPlane({ swatches, isDark, reducedMotion }) {
   const matRef = useRef(null);
   const mouseTarget = useRef(new THREE.Vector2(0.68, 0.55));
   const mouseSmooth = useRef(new THREE.Vector2(0.68, 0.55));
@@ -104,6 +105,7 @@ function SilkPlane({ swatches, isDark }) {
   );
 
   useEffect(() => {
+    if (reducedMotion) return undefined;
     const onMove = (e) => {
       mouseTarget.current.set(
         e.clientX / Math.max(1, window.innerWidth),
@@ -112,7 +114,7 @@ function SilkPlane({ swatches, isDark }) {
     };
     window.addEventListener('pointermove', onMove, { passive: true });
     return () => window.removeEventListener('pointermove', onMove);
-  }, []);
+  }, [reducedMotion]);
 
   useEffect(() => {
     if (!matRef.current) return;
@@ -123,7 +125,7 @@ function SilkPlane({ swatches, isDark }) {
   }, [swatches, isDark]);
 
   useFrame((_, delta) => {
-    if (!matRef.current) return;
+    if (!matRef.current || reducedMotion) return;
     matRef.current.uniforms.uTime.value += delta;
     mouseSmooth.current.lerp(mouseTarget.current, Math.min(1, delta * 3.5));
     matRef.current.uniforms.uMouse.value.copy(mouseSmooth.current);
@@ -146,6 +148,7 @@ function SilkPlane({ swatches, isDark }) {
 
 export default function FluidBackdrop3D() {
   const { activeTheme } = useApp();
+  const reducedMotion = usePrefersReducedMotion();
   const swatches = activeTheme?.swatches || ['#F3EFE4', '#164228', '#E84A33'];
   const isDark = Boolean(activeTheme?.isDark);
 
@@ -162,7 +165,7 @@ export default function FluidBackdrop3D() {
         immediate={true}
         minimal={true}
       >
-        <SilkPlane swatches={swatches} isDark={isDark} />
+        <SilkPlane swatches={swatches} isDark={isDark} reducedMotion={reducedMotion} />
       </ViewportCanvas>
     </div>
   );

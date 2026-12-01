@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+title: "Battery Recycling — Interactive 3D Process Guide"
+message: "If you use, fork, deploy, or reference this project, please credit the original author per Apache-2.0 & NOTICE."
+type: software
+authors:
+  - given-names: "Rutvik"
+    family-names: "Patel"
+repository-code: "https://github.com/rutvikp259/battery-refinery-3d"
+license: Apache-2.0
+version: "1.0.0"
+date-released: "2026-12-01"
+keywords:
+  - lithium-ion battery recycling
+  - hydrometallurgy
+  - react-three-fiber
+  - threejs
+  - webgl

@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect, useMemo } from 'react';
-import { AppContext } from './contextObject';
+import { AppContext, SectionContext } from './contextObject';
 import { THEMES } from '../utils/themes';
-import { buildThemeVarsFrom603010 } from '../utils/colorUtils';
+import { buildThemeVarsFrom603010, ensureReadableAccent } from '../utils/colorUtils';
 
 const STORAGE_KEY = 'refinery_color_choice_v1';
 const HEX_COLOR_RE = /^#[0-9A-Fa-f]{6}$/;
@@ -35,8 +35,6 @@ function loadInitialChoice() {
 
 export function AppProvider({ children }) {
   const [currentSection, setCurrentSection] = useState('intro');
-  const [audioPlaying, setAudioPlaying] = useState(false);
-  const [audioEnabled, setAudioEnabled] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
 
   const initial = useMemo(() => loadInitialChoice(), []);
@@ -53,7 +51,15 @@ export function AppProvider({ children }) {
         ...computed,
       };
     }
-    return THEMES[themeId] || THEMES.oat;
+    const base = THEMES[themeId] || THEMES.eclipse;
+    return {
+      ...base,
+      vars: {
+        ...base.vars,
+        '--accent-ink': ensureReadableAccent(base.vars['--accent'], base.vars['--bg-card'], 4.5),
+        '--accent-on-deep': ensureReadableAccent(base.vars['--accent'], base.vars['--bg-deep'], 4.5),
+      },
+    };
   }, [themeId, customColors]);
 
   useEffect(() => {
@@ -94,34 +100,35 @@ export function AppProvider({ children }) {
     });
   }, []);
 
-  const toggleAudio = useCallback(() => {
-    setAudioEnabled((prev) => !prev);
-  }, []);
-
   const toggleMute = useCallback(() => {
     setIsMuted((prev) => !prev);
   }, []);
 
+  const appValue = useMemo(
+    () => ({
+      isMuted,
+      toggleMute,
+      themeId,
+      setThemeId,
+      customColors,
+      updateCustomColor,
+      activeTheme,
+      themes: THEMES,
+    }),
+    [isMuted, toggleMute, themeId, setThemeId, customColors, updateCustomColor, activeTheme]
+  );
+
+  const sectionValue = useMemo(
+    () => ({
+      currentSection,
+      setCurrentSection,
+    }),
+    [currentSection]
+  );
+
   return (
-    <AppContext.Provider
-      value={{
-        currentSection,
-        setCurrentSection,
-        audioPlaying,
-        setAudioPlaying,
-        audioEnabled,
-        toggleAudio,
-        isMuted,
-        toggleMute,
-        themeId,
-        setThemeId,
-        customColors,
-        updateCustomColor,
-        activeTheme,
-        themes: THEMES,
-      }}
-    >
-      {children}
+    <AppContext.Provider value={appValue}>
+      <SectionContext.Provider value={sectionValue}>{children}</SectionContext.Provider>
     </AppContext.Provider>
   );
 }

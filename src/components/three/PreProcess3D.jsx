@@ -4,6 +4,7 @@ import { ContactShadows, OrbitControls, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
 import ViewportCanvas from './ViewportCanvas';
 import StudioLighting3D from './StudioLighting3D';
+import usePrefersReducedMotion from '../../hooks/usePrefersReducedMotion';
 
 const CAMERA_TARGETS = {
   0: { pos: [-0.8, 2.35, 5.45], target: [-0.45, 0.14, 0] },
@@ -52,6 +53,16 @@ function ConveyorCamera({ activeIndex, controlsRef }) {
     animating.current = true;
   }, [activeIndex]);
 
+  useEffect(() => {
+    const controls = controlsRef?.current;
+    if (!controls) return undefined;
+    const cancel = () => {
+      animating.current = false;
+    };
+    controls.addEventListener('start', cancel);
+    return () => controls.removeEventListener('start', cancel);
+  }, [controlsRef]);
+
   useFrame((state, delta) => {
     if (!animating.current || !controlsRef.current) return;
     const alpha = Math.min(1, delta * 4.5);
@@ -74,7 +85,9 @@ function ShredderAndLine({ activeIndex }) {
   const rollerARef = useRef(null);
   const rollerBRef = useRef(null);
   const movingPackRef = useRef(null);
-  const powderDropRef = useRef(null);
+  const armRef = useRef(null);
+  const powderDropsRef = useRef([]);
+  const reducedMotion = usePrefersReducedMotion();
 
   const hopperGeo = useMemo(() => createCycloneHopperGeometry(), []);
   const hoodGeo = useMemo(() => createVaporHoodGeometry(), []);
@@ -87,21 +100,31 @@ function ShredderAndLine({ activeIndex }) {
   }, [hopperGeo, hoodGeo]);
 
   useFrame((state, delta) => {
+    if (reducedMotion) return;
     const t = state.clock.elapsedTime;
 
     if (rollerARef.current) rollerARef.current.rotation.z -= delta * 3.5;
     if (rollerBRef.current) rollerBRef.current.rotation.z += delta * 3.5;
+
+    if (armRef.current) {
+      armRef.current.position.y = -0.04 + Math.sin(t * 2.4) * 0.08;
+    }
 
     if (movingPackRef.current) {
       const cycle = (t * 0.32) % 1;
       movingPackRef.current.position.x = -2.3 + cycle * 3.2;
     }
 
-    if (powderDropRef.current) {
-      const drop = (t * 1.4) % 1;
-      powderDropRef.current.position.y = 0.48 - drop * 0.45;
-      powderDropRef.current.scale.setScalar(0.8 + Math.sin(drop * Math.PI) * 0.38);
-    }
+    powderDropsRef.current.forEach((mesh, idx) => {
+      if (!mesh) return;
+      const drop = (t * 1.45 + idx * 0.33) % 1;
+      mesh.position.set(
+        (idx - 1) * 0.07 + Math.sin(t * 3.8 + idx) * 0.02,
+        0.34 - drop * 0.42,
+        ((idx % 2) - 0.5) * 0.06
+      );
+      mesh.scale.setScalar(0.65 + Math.sin(drop * Math.PI) * 0.35);
+    });
   });
 
   return (
@@ -174,12 +197,19 @@ function ShredderAndLine({ activeIndex }) {
             color={activeIndex === 2 ? '#38BDF8' : '#475569'}
             metalness={0.85}
             roughness={0.22}
-            clearcoat={0.5}
           />
         </RoundedBox>
-        <RoundedBox args={[0.16, 0.16, 0.54]} radius={0.025} smoothness={3} position={[0, 0.55, -0.22]}>
-          <meshPhysicalMaterial color="#E2E8F0" metalness={0.95} roughness={0.14} />
-        </RoundedBox>
+        <group ref={armRef} position={[0, -0.05, 0]}>
+          <RoundedBox args={[0.24, 0.22, 0.56]} radius={0.03} smoothness={3} position={[0, 0.48, -0.14]}>
+            <meshPhysicalMaterial color="#CBD5E1" metalness={0.94} roughness={0.14} />
+          </RoundedBox>
+          {/* Twin Servo Gripper Jaws */}
+          {[-0.08, 0.08].map((jx, idx) => (
+            <RoundedBox key={idx} args={[0.045, 0.26, 0.07]} radius={0.01} smoothness={2} position={[jx, 0.28, 0.06]}>
+              <meshPhysicalMaterial color="#E57E38" metalness={0.82} roughness={0.22} />
+            </RoundedBox>
+          ))}
+        </group>
       </group>
 
       {/* 4. Inert Nitrogen Twin-Shaft Shredder Chamber (x = 1.05) */}
@@ -206,10 +236,15 @@ function ShredderAndLine({ activeIndex }) {
             <meshPhysicalMaterial color="#94A3B8" metalness={0.95} roughness={0.18} />
           </mesh>
           {SHREDDER_BLADES.map((zPos, idx) => (
-            <mesh key={idx} position={[0, 0, zPos]} rotation={[Math.PI / 2, idx * 0.4, 0]}>
-              <cylinderGeometry args={[0.18, 0.18, 0.06, 8]} />
-              <meshPhysicalMaterial color="#E2E8F0" metalness={0.96} roughness={0.14} />
-            </mesh>
+            <group key={idx} position={[0, 0, zPos]} rotation={[0, 0, idx * 0.4]}>
+              <mesh rotation={[Math.PI / 2, 0, 0]}>
+                <cylinderGeometry args={[0.175, 0.175, 0.055, 6]} />
+                <meshPhysicalMaterial color="#E2E8F0" metalness={0.96} roughness={0.14} />
+              </mesh>
+              <RoundedBox args={[0.38, 0.06, 0.04]} radius={0.01} smoothness={2}>
+                <meshPhysicalMaterial color="#CBD5E1" metalness={0.96} roughness={0.14} />
+              </RoundedBox>
+            </group>
           ))}
         </group>
         <group ref={rollerBRef} position={[0.17, -0.04, 0]}>
@@ -218,10 +253,15 @@ function ShredderAndLine({ activeIndex }) {
             <meshPhysicalMaterial color="#64748B" metalness={0.95} roughness={0.18} />
           </mesh>
           {SHREDDER_BLADES.map((zPos, idx) => (
-            <mesh key={idx} position={[0, 0, zPos]} rotation={[Math.PI / 2, idx * 0.4 + 0.3, 0]}>
-              <cylinderGeometry args={[0.18, 0.18, 0.06, 8]} />
-              <meshPhysicalMaterial color="#CBD5E1" metalness={0.96} roughness={0.14} />
-            </mesh>
+            <group key={idx} position={[0, 0, zPos]} rotation={[0, 0, idx * 0.4 + 0.5]}>
+              <mesh rotation={[Math.PI / 2, 0, 0]}>
+                <cylinderGeometry args={[0.175, 0.175, 0.055, 6]} />
+                <meshPhysicalMaterial color="#CBD5E1" metalness={0.96} roughness={0.14} />
+              </mesh>
+              <RoundedBox args={[0.38, 0.06, 0.04]} radius={0.01} smoothness={2}>
+                <meshPhysicalMaterial color="#94A3B8" metalness={0.96} roughness={0.14} />
+              </RoundedBox>
+            </group>
           ))}
         </group>
       </group>
@@ -237,10 +277,22 @@ function ShredderAndLine({ activeIndex }) {
         >
           <meshPhysicalMaterial color="#E2E8F0" metalness={0.9} roughness={0.2} />
         </RoundedBox>
-        <mesh ref={powderDropRef} position={[0, 0.18, 0]}>
-          <sphereGeometry args={[0.1, 14, 14]} />
-          <meshStandardMaterial color="#18181B" roughness={0.85} metalness={0.2} />
-        </mesh>
+        {[0, 1, 2].map((idx) => (
+          <mesh
+            key={idx}
+            ref={(el) => {
+              powderDropsRef.current[idx] = el;
+            }}
+            position={[(idx - 1) * 0.07, 0.18, 0]}
+          >
+            <sphereGeometry args={[0.068, 12, 12]} />
+            <meshStandardMaterial color="#18181B" roughness={0.85} metalness={0.2} />
+          </mesh>
+        ))}
+        {/* Discharge Chute Connecting Sieve to Copper Recovery Bin */}
+        <RoundedBox args={[0.42, 0.05, 0.24]} radius={0.01} smoothness={2} position={[0.46, 0.04, 0]} rotation={[0, 0, -0.48]}>
+          <meshPhysicalMaterial color="#94A3B8" metalness={0.9} roughness={0.22} />
+        </RoundedBox>
         <mesh geometry={hopperGeo} position={[0, -0.18, 0]}>
           <meshPhysicalMaterial
             color={activeIndex === 4 ? '#E57E38' : '#64748B'}
@@ -287,7 +339,9 @@ export default function PreProcess3D({ activeIndex = 0 }) {
       <OrbitControls
         ref={controlsRef}
         target={CAMERA_TARGETS[0].target}
-        enableZoom={true}
+        enableZoom={false}
+        enableDamping
+        dampingFactor={0.07}
         minDistance={2.2}
         maxDistance={8}
         maxPolarAngle={Math.PI / 2.1}

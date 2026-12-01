@@ -4,6 +4,7 @@ import { ContactShadows, MeshDistortMaterial, OrbitControls, RoundedBox } from '
 import * as THREE from 'three';
 import ViewportCanvas from './ViewportCanvas';
 import StudioLighting3D from './StudioLighting3D';
+import usePrefersReducedMotion from '../../hooks/usePrefersReducedMotion';
 
 const CAMERA_STOPS = {
   overview: { pos: [0, 2.5, 6.1], target: [0, 0.3, 0] },
@@ -69,6 +70,16 @@ function CameraRig({ activeStop, controlsRef }) {
     animatingRef.current = true;
   }, [activeStop]);
 
+  useEffect(() => {
+    const controls = controlsRef?.current;
+    if (!controls) return undefined;
+    const cancel = () => {
+      animatingRef.current = false;
+    };
+    controls.addEventListener('start', cancel);
+    return () => controls.removeEventListener('start', cancel);
+  }, [controlsRef]);
+
   useFrame((state, delta) => {
     if (!animatingRef.current || !controlsRef.current) return;
 
@@ -99,8 +110,19 @@ function LabEquipment({ activeStop }) {
   const vialGeo = useMemo(() => createVialGeometry(), []);
   const hoodDomeGeo = useMemo(() => createHoodDomeGeometry(), []);
   const coilGeo = useMemo(() => createCondenserCoilGeometry(), []);
+  const reducedMotion = usePrefersReducedMotion();
+
+  useEffect(() => {
+    return () => {
+      flaskGeo.dispose();
+      vialGeo.dispose();
+      hoodDomeGeo.dispose();
+      coilGeo.dispose();
+    };
+  }, [flaskGeo, vialGeo, hoodDomeGeo, coilGeo]);
 
   useFrame((state, delta) => {
+    if (reducedMotion) return;
     const t = state.clock.elapsedTime;
 
     // Station 1: Smooth rotary vial carousel & precision XRF scanning arm
@@ -228,14 +250,18 @@ function LabEquipment({ activeStop }) {
           })}
         </group>
 
-        {/* Precision Laser Probe Arm */}
-        <group position={[0.24, 0.46, 0.2]} ref={laserArmRef}>
-          <mesh rotation={[0, 0, Math.PI / 2]}>
-            <cylinderGeometry args={[0.02, 0.02, 0.36, 12]} />
+        {/* Grounded Precision Laser Probe Post & Scanning Arm */}
+        <mesh position={[0.06, 0.23, 0.04]}>
+          <cylinderGeometry args={[0.024, 0.032, 0.48, 16]} />
+          <meshPhysicalMaterial color="#CBD5E1" metalness={0.94} roughness={0.14} />
+        </mesh>
+        <group position={[0.06, 0.46, 0.04]} ref={laserArmRef}>
+          <mesh position={[0.14, 0, 0.11]} rotation={[0, -0.62, Math.PI / 2]}>
+            <cylinderGeometry args={[0.018, 0.018, 0.34, 12]} />
             <meshPhysicalMaterial color="#E2E8F0" metalness={0.92} roughness={0.12} />
           </mesh>
-          <mesh position={[0.14, -0.14, 0]}>
-            <coneGeometry args={[0.06, 0.24, 20]} />
+          <mesh position={[0.25, -0.14, 0.2]} rotation={[0, 0, 0.12]}>
+            <coneGeometry args={[0.055, 0.24, 20]} />
             <meshStandardMaterial
               color="#B9F12F"
               emissive="#B9F12F"
@@ -298,7 +324,7 @@ function LabEquipment({ activeStop }) {
           <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={0.85} />
         </mesh>
 
-        {/* Left & Right Sculpted Lathe Erlenmeyer Glass Reactors + Morphing Liquid + Tube Condenser */}
+        {/* Left & Right Sculpted Lathe Erlenmeyer Glass Reactors + Morphing Liquid + Retort Clamps */}
         {[
           { x: -0.28, liquid: '#2563EB', glow: '#3B82F6', speed: 2.5 },
           { x: 0.28, liquid: '#F59E0B', glow: '#EA580C', speed: 2.9 },
@@ -315,15 +341,19 @@ function LabEquipment({ activeStop }) {
                 side={THREE.DoubleSide}
               />
             </mesh>
-            <mesh position={[0, 0.14, 0]}>
-              <sphereGeometry args={[0.135, 24, 24]} />
+            <mesh position={[0, 0.42, 0]}>
+              <cylinderGeometry args={[0.072, 0.072, 0.035, 20]} />
+              <meshPhysicalMaterial color="#CBD5E1" metalness={0.95} roughness={0.14} />
+            </mesh>
+            <mesh position={[0, 0.13, 0]}>
+              <sphereGeometry args={[0.115, 24, 24]} />
               <MeshDistortMaterial
                 color={cfg.liquid}
                 emissive={cfg.glow}
                 emissiveIntensity={0.55}
                 roughness={0.14}
                 metalness={0.28}
-                distort={0.3}
+                distort={0.22}
                 speed={cfg.speed}
               />
             </mesh>
@@ -368,12 +398,25 @@ function LabEquipment({ activeStop }) {
           <meshPhysicalMaterial color="#1E293B" metalness={0.85} roughness={0.18} clearcoat={0.9} />
         </RoundedBox>
 
-        {/* Brushed Stainless Guide Rails */}
+        {/* Brushed Stainless Guide Rails + Micro Rollers */}
         {[-0.24, 0.24].map((rx, i) => (
           <mesh key={i} position={[rx, -0.07, 0]} rotation={[Math.PI / 2, 0, 0]}>
             <cylinderGeometry args={[0.025, 0.025, 1.32, 12]} />
             <meshPhysicalMaterial color="#E2E8F0" metalness={0.95} roughness={0.1} />
           </mesh>
+        ))}
+        {[-0.45, -0.15, 0.15, 0.45].map((rz, idx) => (
+          <mesh key={idx} position={[0, -0.075, rz]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.016, 0.016, 0.46, 12]} />
+            <meshPhysicalMaterial color="#94A3B8" metalness={0.9} roughness={0.18} />
+          </mesh>
+        ))}
+
+        {/* Machined Ring Cradle Stanchions */}
+        {[-0.46, 0.46].map((cx, idx) => (
+          <RoundedBox key={idx} args={[0.14, 0.24, 0.24]} radius={0.02} smoothness={2} position={[cx, -0.04, 0]}>
+            <meshPhysicalMaterial color="#334155" metalness={0.88} roughness={0.18} />
+          </RoundedBox>
         ))}
 
         {/* Circular Precision Screening Ring Gantry */}
@@ -460,7 +503,9 @@ export default function LabScene3D({ activeStop = 'overview' }) {
       <OrbitControls
         ref={controlsRef}
         target={CAMERA_STOPS.overview.target}
-        enableZoom={true}
+        enableZoom={false}
+        enableDamping
+        dampingFactor={0.07}
         minDistance={2.2}
         maxDistance={8.5}
         maxPolarAngle={Math.PI / 2.08}

@@ -3,6 +3,7 @@ export default function ProcessStep({ step, name, description, isActive, onClick
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={isActive}
       className={`tactile-btn w-full flex items-start gap-4 p-4 rounded-2xl border text-left cursor-pointer ${
         isActive
           ? 'bg-[var(--bg-deep)] text-[var(--text-on-deep)] border-[var(--bg-deep)] shadow-md'
@@ -20,7 +21,7 @@ export default function ProcessStep({ step, name, description, isActive, onClick
       </div>
 
       <div className="min-w-0">
-        <h4 className="text-sm sm:text-base font-bold">{name}</h4>
+        <h3 className="text-sm sm:text-base font-bold">{name}</h3>
         {description && (
           <p
             className={`mt-1 text-xs sm:text-sm leading-relaxed ${

@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { ArrowUp } from 'lucide-react';
+import { smoothScrollTo } from '../../utils/scrollTo';
 import SectionWrapper from '../layout/SectionWrapper';
 import SectionTitle from '../ui/SectionTitle';
 import CircularLoop3D from '../three/CircularLoop3D';
 import EnergyFlowCanvas from '../three/EnergyFlowCanvas';
 import GlassStageFrame from '../ui/GlassStageFrame';
 import { chapters } from '../../data/chapters';
+import { wakeSection3D } from '../../utils/scrollActivity';
 
 const futureChapter = chapters[11];
 const journeyChapter = chapters[9];
@@ -56,7 +58,7 @@ export default function FutureScale() {
   const timeline = journeyChapter?.timeline || [];
 
   const scrollToTop = () => {
-    document.getElementById('hero')?.scrollIntoView({ behavior: 'smooth' });
+    smoothScrollTo('top');
   };
 
   return (
@@ -64,20 +66,24 @@ export default function FutureScale() {
       <SectionTitle
         number={futureChapter.number}
         label="Looking Ahead"
-        title="Scaling to 1,00,000 Tons Closed Loop"
-        subtitle="Local fiberglass mold fabrication lets plants replicate rapidly at scale."
+        title="Scaling to 1,00,000 Tons a Year"
+        subtitle="Building acid-proof fiberglass tanks and pipes in-house lets this clean loop grow rapidly."
       />
 
       {/* Pure 3D Closed-Loop Circular Refinery */}
       <GlassStageFrame tiltStrength={2.2} className="stage-glass overflow-hidden mb-8 relative">
-        <div className="absolute top-3.5 left-3.5 z-20 flex items-center gap-1.5 flex-wrap">
+        <div className="absolute top-3.5 left-3.5 right-32 z-20 flex items-center gap-1.5 flex-wrap">
           {SCALE_MODES.map((mode) => {
             const isSelected = mode.id === scaleMode;
             return (
               <button
                 key={mode.id}
                 type="button"
-                onClick={() => setScaleMode(mode.id)}
+                onClick={(e) => {
+                  wakeSection3D(e.currentTarget);
+                  setScaleMode(mode.id);
+                }}
+                aria-pressed={isSelected}
                 className={`px-3 py-1 rounded-full text-xs font-mono font-bold cursor-pointer transition-all ${
                   isSelected
                     ? 'bg-[var(--accent)] text-[var(--accent-text)] shadow-sm'
@@ -107,14 +113,14 @@ export default function FutureScale() {
               className="p-4 rounded-2xl bg-[var(--bg-alt)] border border-[var(--border-line)]"
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="px-2.5 py-0.5 rounded-full bg-[var(--bg-deep)] text-[var(--accent)] font-mono text-xs font-bold">
+                <span className="px-2.5 py-0.5 rounded-full bg-[var(--bg-deep)] text-[var(--accent-on-deep)] font-mono text-xs font-bold">
                   {item.year}
                 </span>
                 <span className="text-xs font-medium text-[var(--text-muted)]">
                   Step 0{idx + 1}
                 </span>
               </div>
-              <h4 className="text-base font-bold text-[var(--text-main)] mb-1">{item.event}</h4>
+              <h3 className="text-base font-bold text-[var(--text-main)] mb-1">{item.event}</h3>
               <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
                 {item.description}
               </p>
@@ -138,7 +144,7 @@ export default function FutureScale() {
         <EnergyFlowCanvas />
 
         <div className="relative z-10 max-w-2xl">
-          <div className="text-xs font-semibold text-[var(--accent)] mb-2">
+          <div className="text-xs font-semibold text-[var(--accent-on-deep)] mb-2">
             Complete Refinery Lifecycle · Click Card for Energy Pulse
           </div>
           <p className="text-lg sm:text-xl font-bold text-[var(--text-on-deep)] leading-snug">

@@ -1,0 +1,8 @@
+/* TEAM */
+Creator & Lead Developer: Rutvik Patel
+Project: Battery Recycling — 3D Process Guide
+Source: https://github.com/rutvikp259/battery-refinery-3d
+License: Apache-2.0 (Attribution required per LICENSE & NOTICE)
+
+/* STACK */
+React 19, Vite 8, Three.js, React Three Fiber, Tailwind CSS v4, Framer Motion, Howler.js, Lenis

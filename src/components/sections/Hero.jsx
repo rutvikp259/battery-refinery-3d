@@ -3,22 +3,22 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion
 import { ArrowDown, Layers, Zap } from 'lucide-react';
 import BatteryCell3D from '../three/BatteryCell3D';
 import FluidBackdrop3D from '../three/FluidBackdrop3D';
+import { smoothScrollTo } from '../../utils/scrollTo';
 
 const HIGHLIGHTS = [
-  { label: 'Plant Capacity', value: '5,000 Tons / Yr', note: 'Scaling toward 1,00,000 tons' },
-  { label: 'Metal Recovered', value: '94% – 95%', note: 'Battery-grade reusable quality' },
-  { label: 'Materials Extracted', value: '5 Core Outputs', note: 'Lithium, Cobalt, Nickel, Mn & Graphite' },
-  { label: 'Plant Engineering', value: 'In-House Built', note: 'Custom fiberglass reactors & automation' },
+  { label: 'Metals Rescued', value: '94% – 95%', note: 'Reused instead of fresh mining' },
+  { label: 'Yearly Scale', value: '5,000 Tons / Yr', note: 'Scaling toward 1,00,000 tons' },
+  { label: 'Core Materials Saved', value: '5 Key Outputs', note: 'Lithium, Cobalt, Nickel, Mn & Graphite' },
+  { label: 'How It Works', value: '12 Simple Parts', note: 'Interactive 3D models + voice guide' },
 ];
 
 const HERO_WORDS = [
-  { text: 'Inside', accent: false },
-  { text: 'a', accent: false },
-  { text: 'Battery', accent: true },
-  { text: 'Recycling', accent: true },
-  { text: '&', accent: false },
-  { text: 'Refining', accent: false },
-  { text: 'Factory', accent: false },
+  { text: 'How', accent: false },
+  { text: 'Dead', accent: false },
+  { text: 'Batteries', accent: true },
+  { text: 'Become', accent: false },
+  { text: 'New', accent: true },
+  { text: 'Again', accent: true },
 ];
 
 export default function Hero() {
@@ -37,7 +37,7 @@ export default function Hero() {
   const cardScale = useTransform(scrollYProgress, [0, 1], [1, 0.96]);
 
   const scrollTo = (id) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    smoothScrollTo(id);
   };
 
   return (
@@ -50,10 +50,10 @@ export default function Hero() {
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 xl:pr-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-12 items-center">
-          {/* Left: Clean Simple Intro with Gateway-style masked word reveal */}
+          {/* Left: Clean Simple Intro with masked word reveal */}
           <div className="lg:col-span-7 space-y-5">
             <h1
-              aria-label="Inside a Battery Recycling & Refining Factory"
+              aria-label="How Dead Batteries Become New Again"
               className="text-3xl sm:text-5xl lg:text-[3.65rem] font-bold text-[var(--text-main)] leading-[1.06] tracking-tight flex flex-wrap gap-x-[0.26em]"
             >
               {HERO_WORDS.map((word, idx) => (
@@ -66,7 +66,7 @@ export default function Hero() {
                         ? { duration: 0 }
                         : { duration: 0.65, delay: 0.05 + idx * 0.05, ease: [0.22, 1, 0.36, 1] }
                     }
-                    className={`inline-block ${word.accent ? 'text-[var(--accent)]' : ''}`}
+                    className={`inline-block ${word.accent ? 'text-[var(--accent-ink)]' : ''}`}
                   >
                     {word.text}
                   </motion.span>
@@ -75,7 +75,8 @@ export default function Hero() {
             </h1>
 
             <p className="text-base sm:text-lg text-[var(--text-muted)] leading-relaxed max-w-xl">
-              Step inside in 3D — from cell testing and second-life packs to pure recovered metals.
+              An interactive 3D walkthrough of how old phone, scooter, and EV batteries are tested,
+              reused, or turned back into pure metals for brand-new batteries.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -91,7 +92,7 @@ export default function Hero() {
               <button
                 type="button"
                 onClick={() => scrollTo('degradation')}
-                className="tactile-btn glint-btn inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[var(--bg-card)]/75 backdrop-blur-md border border-[var(--border-line)] text-[var(--text-main)] font-semibold text-sm hover:border-[var(--accent)] cursor-pointer"
+                className="tactile-btn glint-btn inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[var(--bg-card)]/90 border border-[var(--border-line)] text-[var(--text-main)] font-semibold text-sm hover:border-[var(--accent)] cursor-pointer"
               >
                 Try Live Ion Simulation
               </button>
@@ -100,8 +101,8 @@ export default function Hero() {
 
           {/* Right: Open Frameless 3D Battery Floating Directly in Hero Space */}
           <motion.div
-            style={{ y: cardFloatY, scale: cardScale }}
-            className="lg:col-span-5 will-change-transform"
+            style={shouldReduceMotion ? undefined : { y: cardFloatY, scale: cardScale }}
+            className="lg:col-span-5"
           >
             <div className="relative flex flex-col items-center">
               {/* Soft borderless atmospheric glow behind the open 3D cell */}
@@ -144,6 +145,7 @@ export default function Hero() {
                     <button
                       key={opt.id}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => {
                         setHovered(false);
                         setPinnedMode(opt.id);

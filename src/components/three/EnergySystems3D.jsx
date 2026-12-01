@@ -4,20 +4,23 @@ import { ContactShadows, OrbitControls, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
 import ViewportCanvas from './ViewportCanvas';
 import StudioLighting3D from './StudioLighting3D';
+import usePrefersReducedMotion from '../../hooks/usePrefersReducedMotion';
 
-function createRescueCableGeometry() {
-  const curve = new THREE.CatmullRomCurve3([
+function createRescueCableCurve() {
+  return new THREE.CatmullRomCurve3([
     new THREE.Vector3(-0.22, 0.25, 0.16),
     new THREE.Vector3(0.22, 0.04, 0.28),
     new THREE.Vector3(0.75, 0.22, 0.12),
   ]);
-  return new THREE.TubeGeometry(curve, 24, 0.028, 10, false);
 }
 
-function SolarEvStationModel() {
+const _cablePos = new THREE.Vector3();
+
+function SolarEvStationModel({ reducedMotion }) {
   const pulseRef = useRef(null);
 
   useFrame((state) => {
+    if (reducedMotion) return;
     const t = state.clock.elapsedTime;
     if (pulseRef.current) {
       const cycle = (t * 0.7) % 1;
@@ -85,10 +88,11 @@ function SolarEvStationModel() {
   );
 }
 
-function HomeInverterModel() {
+function HomeInverterModel({ reducedMotion }) {
   const barRef = useRef(null);
 
   useFrame((state) => {
+    if (reducedMotion) return;
     const t = state.clock.elapsedTime;
     if (barRef.current) {
       barRef.current.scale.x = 0.75 + Math.sin(t * 2.6) * 0.25;
@@ -119,9 +123,17 @@ function HomeInverterModel() {
         <meshStandardMaterial color="#22C55E" emissive="#22C55E" emissiveIntensity={0.95} />
       </RoundedBox>
 
-      {/* Thermal Fin Heatsink Module */}
+      {/* Slotted Extruded Aluminum Heatsink Module + AC Conduit */}
       <RoundedBox args={[0.86, 0.44, 0.03]} radius={0.02} smoothness={3} position={[-0.25, -0.08, 0.11]}>
         <meshPhysicalMaterial color="#334155" metalness={0.88} roughness={0.25} />
+      </RoundedBox>
+      {[-0.6, -0.48, -0.36, -0.24, -0.12, 0, 0.12].map((fx, idx) => (
+        <RoundedBox key={idx} args={[0.035, 0.38, 0.045]} radius={0.008} smoothness={2} position={[fx, -0.08, 0.132]}>
+          <meshPhysicalMaterial color="#94A3B8" metalness={0.92} roughness={0.2} />
+        </RoundedBox>
+      ))}
+      <RoundedBox args={[0.72, 0.06, 0.06]} radius={0.015} smoothness={2} position={[0.38, 0.25, -0.18]}>
+        <meshPhysicalMaterial color="#64748B" metalness={0.85} roughness={0.25} />
       </RoundedBox>
 
       {/* Auxiliary Loads: CCTV Camera + Wi-Fi Router */}
@@ -157,10 +169,11 @@ function HomeInverterModel() {
   );
 }
 
-function CleanGeneratorModel() {
+function CleanGeneratorModel({ reducedMotion }) {
   const fanRef = useRef(null);
 
   useFrame((_, delta) => {
+    if (reducedMotion) return;
     if (fanRef.current) {
       fanRef.current.rotation.z -= delta * 3.8;
     }
@@ -177,29 +190,36 @@ function CleanGeneratorModel() {
         <meshPhysicalMaterial color="#1E293B" metalness={0.82} roughness={0.24} clearcoat={0.65} />
       </RoundedBox>
 
-      {/* Glass Battery Rack Window */}
-      <RoundedBox args={[1.42, 0.88, 0.03]} radius={0.025} smoothness={3} position={[-0.42, 0.68, 0.735]}>
-        <meshPhysicalMaterial color="#09131C" roughness={0.08} clearcoat={1} />
+      {/* Recessed Glazed Polycarbonate Battery Rack Window */}
+      <RoundedBox args={[1.42, 0.88, 0.025]} radius={0.025} smoothness={3} position={[-0.42, 0.68, 0.728]}>
+        <meshPhysicalMaterial color="#09131C" roughness={0.08} metalness={0.2} clearcoat={1} />
       </RoundedBox>
       {[-0.82, -0.42, -0.02].map((rx, idx) => (
         <RoundedBox
           key={idx}
-          args={[0.3, 0.72, 0.03]}
+          args={[0.3, 0.72, 0.025]}
           radius={0.015}
           smoothness={2}
-          position={[rx, 0.68, 0.755]}
+          position={[rx, 0.68, 0.745]}
         >
           <meshStandardMaterial color="#22C55E" emissive="#16A34A" emissiveIntensity={0.55} />
         </RoundedBox>
       ))}
+      <RoundedBox args={[1.44, 0.9, 0.015]} radius={0.025} smoothness={3} position={[-0.42, 0.68, 0.766]}>
+        <meshPhysicalMaterial color="#BAE6FD" roughness={0.06} clearcoat={1} transparent opacity={0.22} />
+      </RoundedBox>
 
-      {/* Machined Cooling Fan Shroud */}
+      {/* Machined Cooling Fan Shroud + Guard Rings */}
       <group position={[0.78, 0.68, 0.74]}>
         <mesh rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.38, 0.38, 0.06, 28]} />
           <meshPhysicalMaterial color="#475569" metalness={0.9} roughness={0.22} />
         </mesh>
-        <group ref={fanRef} position={[0, 0, 0.04]}>
+        <mesh position={[0, 0, 0.052]}>
+          <torusGeometry args={[0.34, 0.014, 10, 28]} />
+          <meshPhysicalMaterial color="#94A3B8" metalness={0.94} roughness={0.16} />
+        </mesh>
+        <group ref={fanRef} position={[0, 0, 0.032]}>
           <RoundedBox args={[0.62, 0.1, 0.03]} radius={0.01} smoothness={2}>
             <meshPhysicalMaterial color="#CBD5E1" metalness={0.95} roughness={0.15} />
           </RoundedBox>
@@ -223,21 +243,23 @@ function CleanGeneratorModel() {
   );
 }
 
-function HighwayRescueModel() {
+function HighwayRescueModel({ reducedMotion }) {
   const chargePulseRef = useRef(null);
   const beaconRef = useRef(null);
-  const cableGeo = useMemo(() => createRescueCableGeometry(), []);
+  const cableCurve = useMemo(() => createRescueCableCurve(), []);
+  const cableGeo = useMemo(() => new THREE.TubeGeometry(cableCurve, 24, 0.028, 10, false), [cableCurve]);
 
   useEffect(() => {
     return () => cableGeo.dispose();
   }, [cableGeo]);
 
   useFrame((state) => {
+    if (reducedMotion) return;
     const t = state.clock.elapsedTime;
     if (chargePulseRef.current) {
       const p = (t * 0.9) % 1;
-      chargePulseRef.current.position.x = -0.22 + p * 0.96;
-      chargePulseRef.current.position.y = 0.25 - Math.sin(p * Math.PI) * 0.15;
+      cableCurve.getPointAt(p, _cablePos);
+      chargePulseRef.current.position.copy(_cablePos);
     }
     if (beaconRef.current) {
       beaconRef.current.intensity = 1 + Math.sin(t * 7) * 0.8;
@@ -294,14 +316,45 @@ function HighwayRescueModel() {
         ))}
       </group>
 
-      {/* Stranded EV Receiving DC Fast Boost */}
+      {/* Stranded EV Receiving DC Fast Boost (with Wheels, Windshield & Headlights) */}
       <group position={[1.28, 0.2, 0]}>
-        <RoundedBox args={[1.12, 0.44, 0.78]} radius={0.06} smoothness={4} position={[0, 0.14, 0]}>
+        <RoundedBox args={[1.18, 0.4, 0.8]} radius={0.06} smoothness={4} position={[0, 0.14, 0]}>
           <meshPhysicalMaterial color="#3B82F6" metalness={0.7} roughness={0.18} clearcoat={0.95} />
         </RoundedBox>
-        <RoundedBox args={[0.64, 0.24, 0.68]} radius={0.05} smoothness={4} position={[0.05, 0.44, 0]}>
+        <RoundedBox args={[0.64, 0.24, 0.68]} radius={0.05} smoothness={4} position={[-0.04, 0.42, 0]}>
           <meshPhysicalMaterial color="#60A5FA" metalness={0.65} roughness={0.16} clearcoat={0.95} />
         </RoundedBox>
+        {/* Front & Rear Tinted Cabin Glass */}
+        <RoundedBox args={[0.04, 0.18, 0.6]} radius={0.01} smoothness={2} position={[0.29, 0.42, 0]} rotation={[0, 0, -0.22]}>
+          <meshPhysicalMaterial color="#0F172A" metalness={0.3} roughness={0.08} clearcoat={1} />
+        </RoundedBox>
+        <RoundedBox args={[0.04, 0.16, 0.58]} radius={0.01} smoothness={2} position={[-0.36, 0.42, 0]} rotation={[0, 0, 0.22]}>
+          <meshPhysicalMaterial color="#0F172A" metalness={0.3} roughness={0.08} clearcoat={1} />
+        </RoundedBox>
+        {/* Twin Headlights */}
+        {[-0.24, 0.24].map((hz, idx) => (
+          <RoundedBox key={idx} args={[0.03, 0.09, 0.14]} radius={0.01} smoothness={2} position={[0.59, 0.16, hz]}>
+            <meshStandardMaterial color="#FEF08A" emissive="#FEF08A" emissiveIntensity={1.1} />
+          </RoundedBox>
+        ))}
+        {/* 4 EV Wheels + Silver Alloy Rims */}
+        {[
+          [-0.36, -0.1, 0.4],
+          [-0.36, -0.1, -0.4],
+          [0.36, -0.1, 0.4],
+          [0.36, -0.1, -0.4],
+        ].map((pos, idx) => (
+          <group key={idx} position={pos} rotation={[Math.PI / 2, 0, 0]}>
+            <mesh>
+              <cylinderGeometry args={[0.16, 0.16, 0.11, 20]} />
+              <meshPhysicalMaterial color="#090D16" roughness={0.78} metalness={0.2} />
+            </mesh>
+            <mesh>
+              <cylinderGeometry args={[0.085, 0.085, 0.12, 16]} />
+              <meshPhysicalMaterial color="#CBD5E1" metalness={0.94} roughness={0.14} />
+            </mesh>
+          </group>
+        ))}
       </group>
 
       {/* Curved HV DC Rescue Cable & Energy Pulse */}
@@ -318,8 +371,10 @@ function HighwayRescueModel() {
 
 function ActiveProductScene({ activeId }) {
   const groupRef = useRef(null);
+  const reducedMotion = usePrefersReducedMotion();
 
   useFrame((_, delta) => {
+    if (reducedMotion) return;
     if (groupRef.current) {
       groupRef.current.rotation.y += delta * 0.14;
     }
@@ -328,10 +383,10 @@ function ActiveProductScene({ activeId }) {
   return (
     <group>
       <group ref={groupRef}>
-        {activeId === 'solar-ev-charger' && <SolarEvStationModel />}
-        {activeId === 'home-inverter' && <HomeInverterModel />}
-        {activeId === 'generator' && <CleanGeneratorModel />}
-        {activeId === 'highway-charger' && <HighwayRescueModel />}
+        {activeId === 'solar-ev-charger' && <SolarEvStationModel reducedMotion={reducedMotion} />}
+        {activeId === 'home-inverter' && <HomeInverterModel reducedMotion={reducedMotion} />}
+        {activeId === 'generator' && <CleanGeneratorModel reducedMotion={reducedMotion} />}
+        {activeId === 'highway-charger' && <HighwayRescueModel reducedMotion={reducedMotion} />}
       </group>
       <ContactShadows
         key={activeId}
@@ -357,7 +412,9 @@ export default function EnergySystems3D({ activeId = 'solar-ev-charger' }) {
       <StudioLighting3D sparkleCount={12} sparkleColor="#E57E38" sparkleScale={[5.0, 2.8, 3.6]} />
       <ActiveProductScene activeId={activeId} />
       <OrbitControls
-        enableZoom={true}
+        enableZoom={false}
+        enableDamping
+        dampingFactor={0.07}
         minDistance={2.5}
         maxDistance={7.5}
         maxPolarAngle={Math.PI / 2.05}

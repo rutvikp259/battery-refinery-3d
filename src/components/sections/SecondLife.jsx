@@ -5,6 +5,7 @@ import SectionTitle from '../ui/SectionTitle';
 import SohSorter3D from '../three/SohSorter3D';
 import GlassStageFrame from '../ui/GlassStageFrame';
 import { chapters } from '../../data/chapters';
+import { wakeSection3D } from '../../utils/scrollActivity';
 
 const chapter = chapters[7];
 
@@ -66,16 +67,19 @@ export default function SecondLife() {
       <SectionTitle
         number={chapter.number}
         label="Reuse First"
-        title="Second Life for 60–80% Healthy Cells"
-        subtitle="Retired EV cells still hold energy. Individual capacity testing sorts them for 3–5 extra years."
+        title="Giving 60–80% Healthy Cells a Second Life"
+        subtitle="Old car batteries still hold strong energy. Healthy tested cells power steady lights and storage for 3–5 more years."
       />
 
       {/* Pure 3D SOH Testing & Sorting Station */}
       <GlassStageFrame tiltStrength={2.2} className="stage-glass overflow-hidden mb-8 relative">
         <button
           type="button"
-          onClick={cycleNextBin}
-          className="tactile-btn absolute top-3.5 left-3.5 z-20 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold shadow-md cursor-pointer"
+          onClick={(e) => {
+            wakeSection3D(e.currentTarget);
+            cycleNextBin();
+          }}
+          className="tactile-btn absolute top-3.5 left-3.5 max-w-[calc(100%-8.5rem)] z-20 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold shadow-md cursor-pointer"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           <span>Route Next Grade</span>
@@ -95,7 +99,11 @@ export default function SecondLife() {
               <button
                 key={bin.id}
                 type="button"
-                onClick={() => setSelectedId(bin.id)}
+                onClick={(e) => {
+                  wakeSection3D(e.currentTarget);
+                  setSelectedId(bin.id);
+                }}
+                aria-pressed={isSelected}
                 className={`tactile-btn w-full p-4 rounded-2xl border text-left cursor-pointer ${
                   isSelected
                     ? 'bg-[var(--bg-deep)] text-[var(--text-on-deep)] border-[var(--bg-deep)] shadow-md'
@@ -120,8 +128,8 @@ export default function SecondLife() {
                 </div>
                 <div className="h-2.5 w-full rounded-full bg-black/15 overflow-hidden">
                   <div
-                    className="h-full rounded-full transition-all duration-300"
-                    style={{ width: `${barPercent}%`, backgroundColor: bin.color }}
+                    className="h-full w-full rounded-full origin-left transition-transform duration-300"
+                    style={{ transform: `scaleX(${barPercent / 100})`, backgroundColor: bin.color }}
                   />
                 </div>
               </button>
@@ -150,7 +158,7 @@ export default function SecondLife() {
               </div>
               <div className="p-3 rounded-xl bg-black/25 border border-[var(--border-deep)]">
                 <div className="text-[11px] text-[var(--text-on-deep-muted)]">Second-Life Span</div>
-                <div className="text-xs font-bold text-[var(--accent)] mt-1">{active.life}</div>
+                <div className="text-xs font-bold text-[var(--accent-on-deep)] mt-1">{active.life}</div>
               </div>
             </div>
           </div>

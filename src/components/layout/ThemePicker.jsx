@@ -9,21 +9,21 @@ const SLOT_META = [
     ratio: '60%',
     label: 'Background',
     hint: 'Main canvas color',
-    quickChips: ['#000000', '#F3EFE4', '#F5F7FC', '#0F172A', '#070B12', '#FBECEF'],
+    quickChips: ['#000000', '#F3EFE4', '#F5F7FC', '#0F172A', '#070B12', '#FBECEF', '#121013'],
   },
   {
     index: 1,
     ratio: '30%',
     label: 'Structure & Cards',
     hint: 'Headers, showcase & text',
-    quickChips: ['#1C0F29', '#164228', '#0F172A', '#B0E0E6', '#10B981', '#1F2227'],
+    quickChips: ['#1C0F29', '#164228', '#0F172A', '#B0E0E6', '#10B981', '#1F2227', '#331424'],
   },
   {
     index: 2,
     ratio: '10%',
     label: 'Accent Highlight',
     hint: 'Buttons & active tags',
-    quickChips: ['#E57E38', '#E84A33', '#2563EB', '#FFDA03', '#38BDF8', '#38E5A2'],
+    quickChips: ['#E57E38', '#E84A33', '#2563EB', '#FFDA03', '#38BDF8', '#38E5A2', '#FB7185'],
   },
 ];
 
@@ -57,6 +57,8 @@ export default function ThemePicker({ compact = false }) {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-haspopup="dialog"
         aria-label="Open 60-30-10 color picker"
         className="tactile-btn inline-flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-full border border-[var(--border-line)] bg-[var(--bg-card)] text-xs font-medium text-[var(--text-main)] hover:border-[var(--text-muted)] cursor-pointer"
       >
@@ -76,12 +78,14 @@ export default function ThemePicker({ compact = false }) {
       <AnimatePresence>
         {open && (
           <motion.div
+            role="dialog"
+            aria-label="60-30-10 Color Studio"
             initial={{ opacity: 0.9, y: 6, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.98 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             data-lenis-prevent
-            className="absolute right-0 mt-2 w-[300px] sm:w-[340px] max-h-[80vh] overflow-y-auto rounded-2xl bg-[var(--bg-card)] border border-[var(--border-line)] shadow-2xl p-4 space-y-4 origin-top-right z-50"
+            className="absolute right-0 mt-2 w-[min(300px,calc(100vw-4.75rem))] sm:w-[340px] max-h-[80vh] overflow-y-auto rounded-2xl bg-[var(--bg-card)] border border-[var(--border-line)] shadow-2xl p-4 space-y-4 origin-top-right z-50"
           >
             {/* Header + Reset */}
             <div className="flex items-center justify-between pb-2.5 border-b border-[var(--border-line)]">
@@ -139,7 +143,7 @@ export default function ThemePicker({ compact = false }) {
                             />
                           ))}
                         </div>
-                        {selected && <Check className="w-3.5 h-3.5 text-[var(--accent)]" />}
+                        {selected && <Check className="w-3.5 h-3.5 text-[var(--accent-on-deep)]" />}
                       </div>
                       <div className="text-[11px] font-semibold truncate">{t.name}</div>
                     </button>

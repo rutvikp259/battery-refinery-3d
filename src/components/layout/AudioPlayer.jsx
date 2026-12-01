@@ -4,12 +4,14 @@ import { Howl } from 'howler';
 import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, FileText, ChevronDown, ChevronUp } from 'lucide-react';
 import { chapters } from '../../data/chapters';
 import { audioScripts } from '../../data/audioScripts';
-import { useApp } from '../../hooks/useApp';
+import { useApp, useSection } from '../../hooks/useApp';
+import { smoothScrollTo } from '../../utils/scrollTo';
 
 const RATES = [1, 1.25, 1.5];
 
 export default function AudioPlayer() {
-  const { currentSection, setCurrentSection, isMuted, toggleMute } = useApp();
+  const { isMuted, toggleMute } = useApp();
+  const { currentSection, setCurrentSection } = useSection();
   const [isPlaying, setIsPlaying] = useState(false);
   const [autoSync, setAutoSync] = useState(true);
   const [rateIndex, setRateIndex] = useState(0);
@@ -20,7 +22,22 @@ export default function AudioPlayer() {
 
   const howlRef = useRef(null);
   const timerRef = useRef(null);
+  const playbackRateRef = useRef(1);
+  const mutedRef = useRef(isMuted);
+  const autoPlayNextRef = useRef(false);
   const playbackRate = RATES[rateIndex] || 1;
+
+  useEffect(() => {
+    mutedRef.current = isMuted;
+  }, [isMuted]);
+
+  useEffect(() => {
+    playbackRateRef.current = playbackRate;
+  }, [playbackRate]);
+
+  useEffect(() => {
+    autoPlayNextRef.current = hasInteracted && autoSync;
+  }, [hasInteracted, autoSync]);
 
   const activeIndex = Math.max(
     0,
@@ -47,8 +64,8 @@ export default function AudioPlayer() {
     const sound = new Howl({
       src: [`/audio/${activeTrack.filename}`],
       html5: true,
-      mute: isMuted,
-      rate: playbackRate,
+      mute: mutedRef.current,
+      rate: playbackRateRef.current,
       onplay: () => {
         setIsPlaying(true);
         if (timerRef.current) clearInterval(timerRef.current);
@@ -72,16 +89,17 @@ export default function AudioPlayer() {
         setIsPlaying(false);
         setProgressState({ track: activeTrack.filename, pct: 100 });
       },
+      onloaderror: () => setIsPlaying(false),
+      onplayerror: () => setIsPlaying(false),
     });
 
     howlRef.current = sound;
 
-    if (hasInteracted && autoSync) {
+    if (autoPlayNextRef.current) {
       sound.play();
     }
 
     return () => stopCurrentSound();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTrack.filename]);
 
   useEffect(() => {
@@ -116,6 +134,17 @@ export default function AudioPlayer() {
     setProgressState({ track: activeTrack.filename, pct: ratio * 100 });
   };
 
+  const handleSeekKeyDown = (e) => {
+    if (!howlRef.current) return;
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    const dur = howlRef.current.duration() || activeTrack.duration || 30;
+    const cur = Number(howlRef.current.seek()) || 0;
+    const nextTime = Math.max(0, Math.min(dur, cur + (e.key === 'ArrowRight' ? 5 : -5)));
+    howlRef.current.seek(nextTime);
+    setProgressState({ track: activeTrack.filename, pct: (nextTime / dur) * 100 });
+  };
+
   const cycleRate = () => {
     setRateIndex((prev) => (prev + 1) % RATES.length);
   };
@@ -126,12 +155,12 @@ export default function AudioPlayer() {
     if (!target) return;
     setHasInteracted(true);
     setCurrentSection(target.sectionId);
-    document.getElementById(target.sectionId)?.scrollIntoView({ behavior: 'smooth' });
+    smoothScrollTo(target.sectionId);
   };
 
   if (minimized) {
     return (
-      <div className="fixed bottom-3 right-3 sm:right-5 sm:bottom-5 z-40">
+      <div className="fixed bottom-3 right-3 sm:right-5 xl:right-12 sm:bottom-5 z-40">
         <div className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-[var(--bg-deep)] text-[var(--text-on-deep)] border border-[var(--border-deep)] shadow-xl">
           <button
             type="button"
@@ -159,7 +188,7 @@ export default function AudioPlayer() {
   }
 
   return (
-    <div className="fixed bottom-2.5 left-2.5 right-2.5 sm:left-auto sm:right-4 sm:bottom-4 z-40 sm:w-[376px]">
+    <div className="fixed bottom-2.5 left-2.5 right-2.5 sm:left-auto sm:right-4 xl:right-12 sm:bottom-4 z-40 sm:w-[392px]">
       <AnimatePresence>
         {showScript && (
           <motion.div
@@ -167,7 +196,8 @@ export default function AudioPlayer() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="mb-2 p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-line)] shadow-xl max-h-52 overflow-y-auto"
+            data-lenis-prevent
+            className="mb-2 p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-line)] shadow-xl max-h-48 sm:max-h-52 overflow-y-auto"
           >
             <div className="flex items-center justify-between pb-2 mb-2 border-b border-[var(--border-line)]">
               <span className="text-xs font-bold text-[var(--text-main)]">
@@ -188,17 +218,22 @@ export default function AudioPlayer() {
       </AnimatePresence>
 
       <div className="rounded-2xl bg-[var(--bg-deep)] text-[var(--text-on-deep)] border border-[var(--border-deep)] shadow-xl overflow-hidden">
-        {/* Clickable Seek Bar */}
+        {/* Keyboard & Click Seek Bar */}
         <button
           type="button"
-          onClick={handleSeek}
+          role="slider"
           aria-label="Seek narration progress"
-          className="block w-full h-2 bg-[var(--bg-deep-soft)] cursor-pointer group relative"
-          title="Click anywhere to seek"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(progress)}
+          onClick={handleSeek}
+          onKeyDown={handleSeekKeyDown}
+          className="block w-full h-2 bg-[var(--bg-deep-soft)] cursor-pointer group relative overflow-hidden"
+          title="Click or use arrow keys to seek"
         >
           <div
-            className="h-full bg-[var(--accent)] transition-[width] duration-150"
-            style={{ width: `${progress}%` }}
+            className="h-full w-full origin-left bg-[var(--accent)] transition-transform duration-150"
+            style={{ transform: `scaleX(${Math.max(0, Math.min(1, progress / 100))})` }}
           />
         </button>
 
@@ -264,6 +299,7 @@ export default function AudioPlayer() {
             <button
               type="button"
               onClick={() => setShowScript((s) => !s)}
+              aria-pressed={showScript}
               className={`w-7 h-7 rounded-lg flex items-center justify-center cursor-pointer ${
                 showScript ? 'bg-[var(--accent)] text-[var(--accent-text)]' : 'bg-[var(--bg-deep-soft)]'
               }`}
@@ -276,7 +312,9 @@ export default function AudioPlayer() {
             <button
               type="button"
               onClick={() => setAutoSync((a) => !a)}
-              className={`hidden sm:inline-flex px-2 h-7 rounded-lg items-center text-[10px] font-semibold cursor-pointer ${
+              aria-pressed={autoSync}
+              aria-label="Auto-advance narration on scroll"
+              className={`inline-flex px-1.5 sm:px-2 h-7 rounded-lg items-center text-[10px] font-semibold cursor-pointer ${
                 autoSync
                   ? 'bg-[var(--accent)] text-[var(--accent-text)]'
                   : 'bg-[var(--bg-deep-soft)] opacity-70'

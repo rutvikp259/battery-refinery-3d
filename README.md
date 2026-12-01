@@ -46,6 +46,11 @@ node scripts/generate-audio.mjs
 - `src/data/` — Chapter metadata, battery types, process steps, recovery products, and audio scripts
 - `public/audio/` — Pre-generated MP3 narrations (`01-intro.mp3` through `12-future.mp3`)
 
-## License
+## Author, Attribution & License
 
-Private / Educational Reference Project
+Created and designed by **Rutvik Patel** ([GitHub Repository](https://github.com/rutvikp259/battery-refinery-3d)).
+
+Licensed under the **[Apache License 2.0](LICENSE)** with mandatory attribution in **[NOTICE](NOTICE)**:
+
+- You may study, fork, or adapt the codebase under Apache-2.0 terms.
+- Any copy, fork, modified distribution, or deployed version **must retain** original copyright, `NOTICE` attribution for **Rutvik Patel**, and a clear link back to `https://github.com/rutvikp259/battery-refinery-3d`.

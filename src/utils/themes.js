@@ -1,3 +1,7 @@
+/*!
+ * SPDX-License-Identifier: Apache-2.0
+ * Author: Rutvik Patel (https://github.com/rutvikp259/battery-refinery-3d)
+ */
 // Balanced 60-30-10 Color System (60% Canvas, 30% Structure/Panels, 10% Accent Pop)
 export const THEMES = {
   eclipse: {
@@ -159,6 +163,29 @@ export const THEMES = {
       '--accent-secondary': '#10B981',
       '--border-line': '#1E293B',
       '--border-deep': '#2C3F61',
+    },
+  },
+  velvet: {
+    id: 'velvet',
+    name: 'Carbon · Burgundy · Rose',
+    isDark: true,
+    swatches: ['#121013', '#331424', '#FB7185'],
+    vars: {
+      '--bg-page': '#121013',       // 60% Warm Carbon Charcoal
+      '--bg-alt': '#18141A',
+      '--bg-card': '#1E1821',
+      '--bg-deep': '#331424',       // 30% Deep Burgundy Wine
+      '--bg-deep-soft': '#471D33',
+      '--text-main': '#FAF5F7',
+      '--text-muted': '#D6BDCB',
+      '--text-on-deep': '#FAF5F7',
+      '--text-on-deep-muted': '#E8CDD9',
+      '--accent': '#FB7185',        // 10% Luminous Coral Rose
+      '--accent-text': '#1B0912',
+      '--accent-soft': '#331523',
+      '--accent-secondary': '#F59E0B',
+      '--border-line': '#312333',
+      '--border-deep': '#52223B',
     },
   },
 };

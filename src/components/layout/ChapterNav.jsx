@@ -1,18 +1,15 @@
 import { useState } from 'react';
 import { chapters } from '../../data/chapters';
-import { useApp } from '../../hooks/useApp';
+import { useSection } from '../../hooks/useApp';
+import { smoothScrollTo } from '../../utils/scrollTo';
 
 export default function ChapterNav() {
-  const { currentSection } = useApp();
+  const { currentSection } = useSection();
   const [hoveredId, setHoveredId] = useState(null);
-
-  const scrollTo = (id) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-  };
 
   return (
     <nav
-      className="fixed right-3 2xl:right-5 top-1/2 -translate-y-1/2 z-30 hidden xl:flex flex-col items-center gap-2"
+      className="fixed right-2.5 2xl:right-5 top-1/2 -translate-y-1/2 z-30 hidden xl:flex flex-col items-center gap-1"
       aria-label="Chapter quick navigation"
     >
       {chapters.map((ch) => {
@@ -34,15 +31,19 @@ export default function ChapterNav() {
             )}
 
             <button
-              onClick={() => scrollTo(ch.id)}
+              type="button"
+              onClick={() => smoothScrollTo(ch.id)}
+              onFocus={() => setHoveredId(ch.id)}
+              onBlur={() => setHoveredId((prev) => (prev === ch.id ? null : prev))}
+              aria-current={isActive ? 'location' : undefined}
               aria-label={`Go to Part ${ch.number}: ${ch.title}`}
-              className="p-1 cursor-pointer group"
+              className="w-6 h-6 flex items-center justify-center cursor-pointer group"
             >
               <span
-                className={`block rounded-full transition-all duration-150 ${
+                className={`block rounded-full transition-transform duration-150 ${
                   isActive
-                    ? 'w-3 h-3 bg-[var(--bg-deep)] ring-2 ring-[var(--accent)]'
-                    : 'w-2 h-2 bg-[var(--border-line)] group-hover:bg-[var(--text-muted)]'
+                    ? 'w-3 h-3 bg-[var(--accent)] ring-2 ring-[var(--text-main)]/35'
+                    : 'w-2 h-2 bg-[var(--text-main)]/35 group-hover:bg-[var(--text-main)]/75'
                 }`}
               />
             </button>

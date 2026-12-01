@@ -6,6 +6,7 @@ import SectionTitle from '../ui/SectionTitle';
 import BatteryAnatomy3D from '../three/BatteryAnatomy3D';
 import GlassStageFrame from '../ui/GlassStageFrame';
 import { chapters } from '../../data/chapters';
+import { wakeSection3D } from '../../utils/scrollActivity';
 
 const chapter = chapters[2];
 
@@ -87,10 +88,14 @@ export default function BatteryAnatomy() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-6 space-y-4">
           <GlassStageFrame className="stage-glass overflow-hidden relative">
-            <div className="absolute top-3 left-3 z-20 flex items-center gap-2">
+            <div className="absolute top-3 left-3 right-32 z-20 flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={() => setScratched((s) => !s)}
+                aria-pressed={scratched}
+                onClick={(e) => {
+                  wakeSection3D(e.currentTarget);
+                  setScratched((s) => !s);
+                }}
                 className={`tactile-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer shadow-sm ${
                   scratched
                     ? 'bg-[var(--accent)] text-[var(--accent-text)]'
@@ -102,7 +107,11 @@ export default function BatteryAnatomy() {
               </button>
               <button
                 type="button"
-                onClick={() => setSpread((p) => !p)}
+                aria-pressed={spread}
+                onClick={(e) => {
+                  wakeSection3D(e.currentTarget);
+                  setSpread((p) => !p);
+                }}
                 className="tactile-btn glass-pill inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer"
               >
                 <Layers className="w-3 h-3" />
@@ -123,6 +132,7 @@ export default function BatteryAnatomy() {
                 <button
                   key={layer.id}
                   type="button"
+                  aria-pressed={isSelected}
                   onClick={() => setSelectedId(layer.id)}
                   className={`tactile-btn w-full flex items-center justify-between gap-3 p-3 rounded-xl border text-left cursor-pointer ${
                     isSelected
@@ -178,7 +188,7 @@ export default function BatteryAnatomy() {
                 />
               </div>
 
-              <p className="text-sm sm:text-base font-semibold text-[var(--accent)]">
+              <p className="text-sm sm:text-base font-semibold text-[var(--accent-on-deep)]">
                 {active.simpleSummary}
               </p>
 
@@ -187,7 +197,7 @@ export default function BatteryAnatomy() {
               </p>
 
               <div className="p-4 rounded-xl bg-black/25 border border-[var(--border-deep)]">
-                <div className="text-xs font-semibold text-[var(--accent)] mb-1">
+                <div className="text-xs font-semibold text-[var(--accent-on-deep)] mb-1">
                   What Happens During Recycling?
                 </div>
                 <p className="text-xs sm:text-sm text-[var(--text-on-deep)] leading-relaxed">

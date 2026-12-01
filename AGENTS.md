@@ -29,3 +29,8 @@ Persistent architectural and design reference for AI agents working in this repo
 - **Security:** Keep CSP and security headers synced in `vercel.json` and `public/_headers`. Never load untrusted third-party CDN scripts (`SliderRevolution`, etc.).
 - **React / Oxlint Rules:** Never read/write `.current` refs during render (`useEffect` / `useFrame` only), never call `setState` synchronously inside `useEffect` (`react(set-state-in-effect)`), and always rotate Three.js primitives on `<mesh>`, not `<geometry>`.
 - **Verify After Edits:** Run `npm run lint` (`oxlint` -> 0 warnings, 0 errors), `npm run build`, and SSR/headless checks when changing layout or 3D code.
+
+## 5. Automatic GRAVITAS Engineering Protocol
+- **Always Active on Coding Tasks:** Automatically load and follow `.agents/skills/gravitas/SKILL.md` for all implementation, debugging, refactoring, review, and migration work in this repository.
+- **Domain Extensions:** Also load `.agents/skills/gravitas-perf/SKILL.md` for performance/WebGL/scroll work, and `.agents/skills/gravitas-security/SKILL.md` for CSP, headers, sanitization, or dependency security changes.
+- **6 Invariants Enforced:** Ground before editing (read target + callers), stay strictly in task scope, verify with fresh deterministic evidence after the final edit (`npm run check` / `oxlint` + `vite build` + `node scripts/smoke-check.mjs`), never retry an identical failing action unchanged, report uncertainty honestly, and end verified engineering outputs with `VERDICT: PASS` (or `VERDICT: FAIL -- <reason>`).

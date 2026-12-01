@@ -128,6 +128,8 @@ function ReactorAssembly({ topColor, bottomColor, spinning }) {
         scale={5.2}
         blur={2.4}
         far={2.8}
+        frames={1}
+        resolution={256}
         color="#020617"
       />
     </group>

@@ -1,16 +1,17 @@
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 
 export default function SectionTitle({ number, label, title, subtitle }) {
   const chapterNum = String(number).padStart(2, '0');
+  const shouldReduceMotion = useReducedMotion();
 
   return (
     <div className="mb-10 sm:mb-12 max-w-4xl">
       <div className="flex items-center gap-4 sm:gap-5 mb-4 sm:mb-5">
         {/* 21st.dev Kinetic Liquid Sculpted Chapter Numeral */}
         <motion.div
-          animate={{ y: [0, -4, 0] }}
-          transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut' }}
-          whileHover={{ scale: 1.06, rotate: -2 }}
+          animate={shouldReduceMotion ? undefined : { y: [0, -4, 0] }}
+          transition={shouldReduceMotion ? undefined : { duration: 4.8, repeat: Infinity, ease: 'easeInOut' }}
+          whileHover={shouldReduceMotion ? undefined : { scale: 1.06, rotate: -2 }}
           className="relative inline-flex items-center justify-center shrink-0 select-none cursor-default"
         >
           <span

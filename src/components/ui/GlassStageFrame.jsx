@@ -68,7 +68,7 @@ export default function GlassStageFrame({
               rotateY,
             }
       }
-      className={`relative will-change-transform ${className}`}
+      className={`relative hover:will-change-transform ${className}`}
     >
       {!frameless && (
         <motion.div

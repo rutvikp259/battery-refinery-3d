@@ -268,11 +268,14 @@ function CellStage({ activeId }) {
         </group>
       </Float>
       <ContactShadows
+        key={activeId}
         position={[0, -1.52, 0]}
         opacity={0.46}
         scale={5.4}
         blur={2.4}
         far={2.8}
+        frames={1}
+        resolution={256}
         color="#020617"
       />
     </group>
@@ -282,7 +285,7 @@ function CellStage({ activeId }) {
 export default function BatteryTypes3D({ activeId = 'mobile' }) {
   return (
     <ViewportCanvas
-      camera={{ position: [0.3, 0.85, 4.45], fov: 40 }}
+      camera={{ position: [0.25, 0.9, 4.85], fov: 40 }}
       fallbackLabel="Loading 3D cell format..."
     >
       <StudioLighting3D sparkleCount={14} sparkleColor="#E57E38" sparkleScale={[4.2, 3.2, 4.2]} />

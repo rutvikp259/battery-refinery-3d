@@ -175,11 +175,14 @@ function ClosedLoopSystem({ scaleMode }) {
       ))}
 
       <ContactShadows
+        key={scaleMode}
         position={[0, -0.36, 0]}
         opacity={0.46}
         scale={6.4}
         blur={2.2}
         far={2.6}
+        frames={1}
+        resolution={256}
         color="#020617"
       />
     </group>

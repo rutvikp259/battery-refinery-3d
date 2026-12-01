@@ -4,6 +4,7 @@ import { FlaskConical, Cpu, Sliders, Wrench } from 'lucide-react';
 import SectionWrapper from '../layout/SectionWrapper';
 import SectionTitle from '../ui/SectionTitle';
 import AutomationPlant3D from '../three/AutomationPlant3D';
+import EnergyFlowCanvas from '../three/EnergyFlowCanvas';
 import GlassStageFrame from '../ui/GlassStageFrame';
 import { chapters } from '../../data/chapters';
 
@@ -252,10 +253,12 @@ export default function SmartAutomation() {
           })}
         </div>
 
-        <div className="deep-card p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-          <div className="md:col-span-8">
+        <div className="deep-card relative overflow-hidden p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <EnergyFlowCanvas />
+
+          <div className="relative z-10 md:col-span-8">
             <span className="px-3 py-1 rounded-full bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold">
-              100% Built In-House
+              100% Built In-House · Click for SCADA Flow Pulse
             </span>
             <h4 className="text-lg sm:text-xl font-bold text-[var(--text-on-deep)] mt-3 mb-2">
               Even the Blue Pipes, Tanks &amp; Molds Are Made On-Site
@@ -266,12 +269,12 @@ export default function SmartAutomation() {
               process pipes — with a massive back-end chemical recovery floor right underneath.
             </p>
           </div>
-          <div className="md:col-span-4 grid grid-cols-2 gap-3">
-            <div className="p-3.5 rounded-xl bg-black/25 border border-[var(--border-deep)]">
+          <div className="relative z-10 md:col-span-4 grid grid-cols-2 gap-3">
+            <div className="p-3.5 rounded-xl bg-black/35 border border-[var(--border-deep)]">
               <div className="text-[11px] text-[var(--text-on-deep-muted)]">Batch Reactor</div>
               <div className="text-xl font-bold font-mono text-[var(--accent)] mt-0.5">6 kL</div>
             </div>
-            <div className="p-3.5 rounded-xl bg-black/25 border border-[var(--border-deep)]">
+            <div className="p-3.5 rounded-xl bg-black/35 border border-[var(--border-deep)]">
               <div className="text-[11px] text-[var(--text-on-deep-muted)]">Supported Cells</div>
               <div className="text-sm font-bold font-mono text-[var(--text-on-deep)] mt-1.5">NMC · LFP · LCO</div>
             </div>

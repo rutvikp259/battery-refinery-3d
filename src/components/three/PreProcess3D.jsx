@@ -6,11 +6,11 @@ import ViewportCanvas from './ViewportCanvas';
 import StudioLighting3D from './StudioLighting3D';
 
 const CAMERA_TARGETS = {
-  0: { pos: [-2.4, 2.0, 3.6], target: [-2.1, 0.35, 0] },
-  1: { pos: [-1.1, 2.0, 3.5], target: [-1.05, 0.35, 0] },
-  2: { pos: [0.0, 2.0, 3.5], target: [0.0, 0.35, 0] },
-  3: { pos: [1.1, 2.1, 3.5], target: [1.05, 0.45, 0] },
-  4: { pos: [2.3, 2.1, 3.5], target: [2.15, 0.35, 0] },
+  0: { pos: [-0.8, 2.35, 5.45], target: [-0.45, 0.14, 0] },
+  1: { pos: [-0.4, 2.25, 5.2], target: [-0.25, 0.14, 0] },
+  2: { pos: [0.0, 2.25, 5.2], target: [0.0, 0.14, 0] },
+  3: { pos: [0.45, 2.25, 5.2], target: [0.25, 0.18, 0] },
+  4: { pos: [0.85, 2.35, 5.45], target: [0.5, 0.14, 0] },
 };
 
 const SHREDDER_BLADES = [-0.28, -0.14, 0, 0.14, 0.28];
@@ -265,6 +265,8 @@ function ShredderAndLine({ activeIndex }) {
         scale={9}
         blur={2.2}
         far={2.5}
+        frames={1}
+        resolution={256}
         color="#020617"
       />
     </group>
@@ -284,6 +286,7 @@ export default function PreProcess3D({ activeIndex = 0 }) {
       <ConveyorCamera activeIndex={activeIndex} controlsRef={controlsRef} />
       <OrbitControls
         ref={controlsRef}
+        target={CAMERA_TARGETS[0].target}
         enableZoom={true}
         minDistance={2.2}
         maxDistance={8}

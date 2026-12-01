@@ -347,6 +347,8 @@ function LayerStack({ selectedId, spread, scratched }) {
         scale={5.4}
         blur={2.4}
         far={2.6}
+        frames={1}
+        resolution={256}
         color="#020617"
       />
     </group>

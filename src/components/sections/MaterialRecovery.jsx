@@ -35,7 +35,7 @@ export default function MaterialRecovery() {
 
           <div className="relative z-10 p-5 border-t border-[var(--border-line)] space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[var(--accent)]">
+              <span className="px-2.5 py-0.5 rounded-full bg-[var(--bg-deep)] text-[var(--accent)] text-xs font-semibold">
                 {active.name} · {active.use}
               </span>
               <span className="font-mono text-xs text-[var(--text-muted)]">{active.formula}</span>

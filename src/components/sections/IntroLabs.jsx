@@ -153,7 +153,7 @@ export default function IntroLabs() {
               transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
               className="space-y-4"
             >
-              <div className="font-mono text-xs font-semibold text-[var(--accent)]">
+              <div className="inline-flex w-fit px-2.5 py-0.5 rounded-full bg-[var(--bg-deep)] text-[var(--accent)] font-mono text-xs font-bold">
                 Station {activeStation.step}
               </div>
               <h3 className="text-xl sm:text-2xl font-bold text-[var(--text-main)]">

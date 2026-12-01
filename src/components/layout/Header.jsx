@@ -1,15 +1,14 @@
 import { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useScroll } from 'framer-motion';
 import { ChevronDown, Menu, X, ArrowUpRight, Search } from 'lucide-react';
 import { chapters } from '../../data/chapters';
 import { useApp } from '../../hooks/useApp';
-import { useScrollProgress } from '../../hooks/useScrollProgress';
 import ThemePicker from './ThemePicker';
 
 export default function Header() {
   const { currentSection, setCurrentSection, activeTheme } = useApp();
   const isDark = activeTheme?.isDark;
-  const scrollProgress = useScrollProgress();
+  const { scrollYProgress } = useScroll();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [chaptersOpen, setChaptersOpen] = useState(false);
@@ -69,11 +68,11 @@ export default function Header() {
             : 'bg-[var(--bg-page)]/90 backdrop-blur-sm'
         }`}
       >
-        {/* Top reading progress rail */}
-        <div className="absolute top-0 left-0 right-0 h-[3px] bg-[var(--bg-alt)]">
-          <div
-            className="h-full bg-[var(--bg-deep)] transition-[width] duration-100 ease-linear"
-            style={{ width: `${scrollProgress}%` }}
+        {/* Top reading progress rail (GPU transform only, zero re-renders on scroll) */}
+        <div className="absolute top-0 left-0 right-0 h-[3px] bg-[var(--bg-alt)] overflow-hidden">
+          <motion.div
+            className="h-full w-full origin-left bg-[var(--accent)]"
+            style={{ scaleX: scrollYProgress }}
           />
         </div>
 

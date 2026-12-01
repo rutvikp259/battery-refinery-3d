@@ -41,12 +41,13 @@ export default function ViewportCanvas({
   children,
   camera = { position: [0, 1, 4], fov: 42 },
   fallbackLabel = 'Interactive 3D view',
-  rootMargin = '350px 0px 350px 0px',
-  eager = false,
+  rootMargin = '140px 0px 140px 0px',
+  eager = true,
+  immediate = false,
   minimal = false,
 }) {
   const containerRef = useRef(null);
-  const [isNearViewport, setIsNearViewport] = useState(false);
+  const [isNearViewport, setIsNearViewport] = useState(immediate);
   const [activated, setActivated] = useState(eager);
   const [canvasReady, setCanvasReady] = useState(false);
 
@@ -54,23 +55,38 @@ export default function ViewportCanvas({
     const el = containerRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return undefined;
 
+    let settleTimer = null;
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         const visible = entry.isIntersecting;
-        setIsNearViewport(visible);
-        if (!visible) {
-          setCanvasReady(false);
-          if (!eager) {
-            setActivated(false);
+        clearTimeout(settleTimer);
+
+        if (visible) {
+          if (immediate) {
+            setIsNearViewport(true);
+            setActivated(true);
+          } else {
+            // Defer WebGL mount briefly so rapid top-to-bottom scrolling never compiles shaders mid-scroll
+            settleTimer = setTimeout(() => {
+              setIsNearViewport(true);
+              setActivated(true);
+            }, 110);
           }
+        } else {
+          setIsNearViewport(false);
+          setCanvasReady(false);
         }
       },
       { rootMargin, threshold: 0 }
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
-  }, [rootMargin, eager]);
+    return () => {
+      clearTimeout(settleTimer);
+      observer.disconnect();
+    };
+  }, [rootMargin, immediate]);
 
   const cleanTitle = fallbackLabel
     ? fallbackLabel.replace(/^loading\s+/i, '').replace(/\.\.\.$/, '')
@@ -85,8 +101,8 @@ export default function ViewportCanvas({
           <Suspense fallback={<OrbitalLoader mode="loading" label={cleanTitle} minimal={minimal} />}>
             <Canvas
               camera={camera}
-              dpr={[1, 2.5]}
-              gl={{ alpha: true, antialias: true, toneMappingExposure: 1.05 }}
+              dpr={[1, 1.5]}
+              gl={{ alpha: true, antialias: true, powerPreference: 'high-performance', toneMappingExposure: 1.0 }}
               onCreated={() => setCanvasReady(true)}
             >
               {children}
@@ -101,7 +117,7 @@ export default function ViewportCanvas({
           )}
 
           {/* Optional power-saver control to put section 3D back into standby */}
-          {!eager && !minimal && canvasReady && (
+          {!immediate && !minimal && canvasReady && (
             <button
               type="button"
               onClick={() => {
@@ -109,7 +125,7 @@ export default function ViewportCanvas({
                 setActivated(false);
               }}
               title="Pause 3D model to save GPU power"
-              className="glass-pill absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono opacity-85 hover:opacity-100 cursor-pointer transition-opacity"
+              className="glass-pill absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono opacity-80 hover:opacity-100 cursor-pointer transition-opacity"
             >
               <Power className="w-3 h-3 text-[var(--accent)]" />
               <span>Pause 3D</span>
@@ -118,10 +134,13 @@ export default function ViewportCanvas({
         </CanvasErrorBoundary>
       ) : (
         <OrbitalLoader
-          mode={eager ? 'loading' : 'standby'}
+          mode={activated ? 'loading' : 'standby'}
           label={cleanTitle}
           minimal={minimal}
-          onLaunch={() => setActivated(true)}
+          onLaunch={() => {
+            setIsNearViewport(true);
+            setActivated(true);
+          }}
         />
       )}
     </div>

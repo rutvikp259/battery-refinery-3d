@@ -334,11 +334,14 @@ function ActiveProductScene({ activeId }) {
         {activeId === 'highway-charger' && <HighwayRescueModel />}
       </group>
       <ContactShadows
+        key={activeId}
         position={[0, -0.58, 0]}
         opacity={0.46}
         scale={6.4}
         blur={2.2}
         far={2.6}
+        frames={1}
+        resolution={256}
         color="#020617"
       />
     </group>
@@ -348,7 +351,7 @@ function ActiveProductScene({ activeId }) {
 export default function EnergySystems3D({ activeId = 'solar-ev-charger' }) {
   return (
     <ViewportCanvas
-      camera={{ position: [0, 1.5, 4.4], fov: 40 }}
+      camera={{ position: [0, 1.55, 4.85], fov: 40 }}
       fallbackLabel="Loading 3D second-life energy system..."
     >
       <StudioLighting3D sparkleCount={12} sparkleColor="#E57E38" sparkleScale={[5.0, 2.8, 3.6]} />

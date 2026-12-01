@@ -50,10 +50,10 @@ export default function App() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
 
     const lenis = new Lenis({
-      lerp: 0.075,
+      lerp: 0.125,
       smoothWheel: true,
-      wheelMultiplier: 0.92,
-      touchMultiplier: 1.3,
+      wheelMultiplier: 1.0,
+      touchMultiplier: 1.2,
     });
 
     let rafId = 0;
@@ -63,7 +63,21 @@ export default function App() {
     };
     rafId = requestAnimationFrame(raf);
 
+    // Preload lazy below-the-fold sections quietly after first paint so scrolling never stalls or shifts height
+    const preloadTimer = setTimeout(() => {
+      void import('./components/sections/BatteryAnatomy');
+      void import('./components/sections/Degradation');
+      void import('./components/sections/RecyclingProcess');
+      void import('./components/sections/ChemicalExtraction');
+      void import('./components/sections/MaterialRecovery');
+      void import('./components/sections/SecondLife');
+      void import('./components/sections/EnergyProducts');
+      void import('./components/sections/SmartAutomation');
+      void import('./components/sections/FutureScale');
+    }, 450);
+
     return () => {
+      clearTimeout(preloadTimer);
       cancelAnimationFrame(rafId);
       lenis.destroy();
     };

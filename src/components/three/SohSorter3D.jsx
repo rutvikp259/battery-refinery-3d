@@ -13,11 +13,11 @@ const BIN_LAYOUT = [
 ];
 
 const CAMERA_TARGETS = {
-  overview: { pos: [0, 2.3, 4.9], target: [0, 0.15, 0] },
-  high: { pos: [-1.5, 2.1, 4.2], target: [-1.2, 0.1, 0.2] },
-  mid: { pos: [-0.4, 2.1, 4.2], target: [-0.3, 0.1, 0.2] },
-  low: { pos: [0.6, 2.1, 4.2], target: [0.5, 0.1, 0.2] },
-  eol: { pos: [1.7, 2.1, 4.2], target: [1.3, 0.1, 0.2] },
+  overview: { pos: [0, 2.35, 5.0], target: [0, 0.1, 0.05] },
+  high: { pos: [-0.75, 2.25, 4.75], target: [-0.55, 0.1, 0.1] },
+  mid: { pos: [-0.25, 2.25, 4.75], target: [-0.15, 0.1, 0.1] },
+  low: { pos: [0.25, 2.25, 4.75], target: [0.15, 0.1, 0.1] },
+  eol: { pos: [0.75, 2.25, 4.75], target: [0.55, 0.1, 0.1] },
 };
 
 function createShredChuteGeometry() {
@@ -279,6 +279,8 @@ function SorterLine({ selectedId }) {
         scale={8}
         blur={2.2}
         far={2.6}
+        frames={1}
+        resolution={256}
         color="#020617"
       />
     </group>
@@ -298,6 +300,7 @@ export default function SohSorter3D({ selectedId = 'mid' }) {
       <SorterCamera selectedId={selectedId} controlsRef={controlsRef} />
       <OrbitControls
         ref={controlsRef}
+        target={CAMERA_TARGETS.mid.target}
         enableZoom={true}
         minDistance={2.6}
         maxDistance={8.5}

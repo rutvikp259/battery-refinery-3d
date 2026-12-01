@@ -187,6 +187,8 @@ function IonLakeSimulation({ mode, solidState, trappedCount, onSocChange }) {
         scale={5.8}
         blur={2.4}
         far={2.8}
+        frames={1}
+        resolution={256}
         color="#020617"
       />
     </group>
@@ -201,7 +203,7 @@ export default function Degradation3D({
 }) {
   return (
     <ViewportCanvas
-      camera={{ position: [0.2, 1.2, 4.85], fov: 42 }}
+      camera={{ position: [0, 1.15, 5.15], fov: 41 }}
       fallbackLabel="Loading 3D ion lake simulation..."
     >
       <StudioLighting3D sparkleCount={12} sparkleColor="#E57E38" sparkleScale={[4.6, 2.8, 3.2]} />

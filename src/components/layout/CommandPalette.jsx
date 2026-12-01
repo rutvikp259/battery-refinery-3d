@@ -1,8 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, ArrowUpRight, X } from 'lucide-react';
+import { Search, ArrowUpRight, X, Compass, RotateCcw } from 'lucide-react';
 import { chapters } from '../../data/chapters';
 import { useApp } from '../../hooks/useApp';
+
+const FALLBACK_CHIPS = [
+  { label: '01 · Labs', sectionId: 'intro' },
+  { label: 'Black Mass', sectionId: 'recycling-process' },
+  { label: 'Solvent Extraction', sectionId: 'extraction' },
+  { label: 'SOH Sorting', sectionId: 'second-life' },
+];
 
 const QUICK_TOPICS = [
   { label: 'Black Mass Powder (40–50% weight)', sectionId: 'recycling-process', tag: 'Term' },
@@ -159,8 +166,40 @@ export default function CommandPalette() {
             {/* Results */}
             <div data-lenis-prevent className="max-h-[55vh] overflow-y-auto p-2 space-y-1">
               {filtered.length === 0 ? (
-                <div className="px-4 py-8 text-center text-xs text-[var(--text-muted)]">
-                  No matching refinery topics found.
+                <div className="my-2 mx-1 flex flex-col items-center justify-center text-center rounded-2xl border border-dashed border-[var(--border-line)] bg-[var(--bg-alt)]/55 px-6 py-8">
+                  <div className="w-11 h-11 rounded-xl bg-[var(--bg-deep)] text-[var(--accent)] border border-[var(--border-deep)] flex items-center justify-center mb-3 shadow-sm">
+                    <Compass className="w-5 h-5" />
+                  </div>
+                  <div className="text-sm font-bold text-[var(--text-main)]">
+                    No matching stage or term
+                  </div>
+                  <p className="mt-1 text-xs text-[var(--text-muted)] max-w-xs leading-relaxed">
+                    No results for &ldquo;{query.trim()}&rdquo;. Clear search or jump straight to a refinery highlight:
+                  </p>
+                  <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuery('');
+                        setSelectedIndex(0);
+                        inputRef.current?.focus();
+                      }}
+                      className="tactile-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-text)] text-[11px] font-bold cursor-pointer"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      Clear Query
+                    </button>
+                    {FALLBACK_CHIPS.map((chip) => (
+                      <button
+                        key={chip.sectionId}
+                        type="button"
+                        onClick={() => jumpTo(chip.sectionId)}
+                        className="px-3 py-1.5 rounded-full border border-[var(--border-line)] bg-[var(--bg-card)] text-[11px] font-medium text-[var(--text-main)] hover:border-[var(--accent)] cursor-pointer transition-colors"
+                      >
+                        {chip.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               ) : (
                 filtered.map((item, idx) => {

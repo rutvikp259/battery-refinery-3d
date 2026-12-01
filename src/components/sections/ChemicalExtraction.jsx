@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Play, Pause } from 'lucide-react';
 import SectionWrapper from '../layout/SectionWrapper';
 import SectionTitle from '../ui/SectionTitle';
 import ChemicalTank3D from '../three/ChemicalTank3D';
@@ -78,7 +79,21 @@ const EXTRACTION_STAGES = [
 
 export default function ChemicalExtraction() {
   const [stageIdx, setStageIdx] = useState(3);
+  const [autoPlay, setAutoPlay] = useState(false);
   const current = EXTRACTION_STAGES[stageIdx];
+
+  useEffect(() => {
+    if (!autoPlay) return undefined;
+    const timer = setInterval(() => {
+      setStageIdx((prev) => (prev + 1) % EXTRACTION_STAGES.length);
+    }, 3600);
+    return () => clearInterval(timer);
+  }, [autoPlay]);
+
+  const selectStage = (idx) => {
+    setAutoPlay(false);
+    setStageIdx(idx);
+  };
 
   return (
     <SectionWrapper id="chemical-extraction">
@@ -97,7 +112,7 @@ export default function ChemicalExtraction() {
             <button
               key={st.id}
               type="button"
-              onClick={() => setStageIdx(idx)}
+              onClick={() => selectStage(idx)}
               className={`tactile-btn p-3.5 rounded-2xl border text-left cursor-pointer ${
                 active
                   ? 'bg-[var(--bg-deep)] text-[var(--text-on-deep)] border-[var(--bg-deep)] shadow-md'
@@ -119,7 +134,20 @@ export default function ChemicalExtraction() {
 
       {/* Pure 3D Tank + Minimal Detail Card */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <GlassStageFrame className="lg:col-span-5 stage-glass overflow-hidden flex flex-col justify-between">
+        <GlassStageFrame className="lg:col-span-5 stage-glass overflow-hidden flex flex-col justify-between relative">
+          <button
+            type="button"
+            onClick={() => setAutoPlay((p) => !p)}
+            className={`tactile-btn absolute top-3.5 left-3.5 z-20 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold shadow-md cursor-pointer ${
+              autoPlay
+                ? 'bg-[var(--accent)] text-[var(--accent-text)]'
+                : 'bg-[var(--bg-deep)] text-[var(--text-on-deep)]'
+            }`}
+          >
+            {autoPlay ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+            <span>{autoPlay ? 'Pause' : 'Play Stages'}</span>
+          </button>
+
           <div className="relative z-10 h-[280px] sm:h-[320px]">
             <ChemicalTank3D
               topColor={current.topColor}

@@ -161,12 +161,12 @@
   animation: orbitalPulse 1.6s ease-in-out infinite;
 }
 
-/* Friendly Clean Card Surfaces with 21st.dev cursor spotlight & liquid glass sheen */
+/* Friendly Clean Card Surfaces with 21st.dev cursor spotlight, border glint & liquid glass sheen */
 .clean-card {
   position: relative;
-  background-color: color-mix(in srgb, var(--bg-card) 74%, transparent);
-  backdrop-filter: blur(20px) saturate(145%);
-  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  background-color: color-mix(in srgb, var(--bg-card) 78%, transparent);
+  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
   border: 1px solid color-mix(in srgb, var(--border-line) 85%, rgba(255, 255, 255, 0.25));
   border-radius: 22px;
   box-shadow:
@@ -174,6 +174,22 @@
     inset 0 -1px 0 rgba(0, 0, 0, 0.06),
     0 8px 28px -6px rgba(2, 6, 23, 0.14);
   transition: transform 340ms var(--ease-ui), border-color 280ms var(--ease-ui), box-shadow 340ms var(--ease-ui);
+}
+
+.clean-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(112deg, transparent 15%, color-mix(in srgb, var(--accent) 72%, #ffffff) 50%, transparent 85%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  transition: opacity 320ms var(--ease-ui);
 }
 
 .clean-card::after {
@@ -197,6 +213,7 @@
     0 22px 48px -14px color-mix(in srgb, var(--accent) 18%, rgba(2, 6, 23, 0.24));
 }
 
+.clean-card:hover::before,
 .clean-card:hover::after {
   opacity: 1;
 }
@@ -211,11 +228,13 @@
 
 .deep-card {
   position: relative;
-  background: linear-gradient(155deg,
+  background:
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 2 2' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='1' height='1' fill='%23ffffff' fill-opacity='0.025'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%23ffffff' fill-opacity='0.025'/%3E%3C/svg%3E") 0 0 / 2px 2px,
+    linear-gradient(155deg,
       color-mix(in srgb, var(--bg-deep) 68%, transparent) 0%,
       color-mix(in srgb, var(--bg-deep) 82%, transparent) 100%);
-  backdrop-filter: blur(24px) saturate(160%);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(145%);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
   color: var(--text-on-deep);
   border: 1px solid color-mix(in srgb, var(--border-deep) 78%, rgba(255, 255, 255, 0.24));
   border-radius: 24px;
@@ -224,6 +243,22 @@
     inset 0 -1px 0 rgba(0, 0, 0, 0.25),
     0 24px 56px -14px rgba(2, 6, 23, 0.42);
   transition: box-shadow 340ms var(--ease-ui), border-color 300ms var(--ease-ui), transform 340ms var(--ease-ui);
+}
+
+.deep-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(112deg, transparent 15%, color-mix(in srgb, var(--accent) 78%, #ffffff) 50%, transparent 85%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  transition: opacity 320ms var(--ease-ui);
 }
 
 .deep-card::after {
@@ -246,6 +281,7 @@
     0 28px 64px -14px color-mix(in srgb, var(--accent) 20%, rgba(2, 6, 23, 0.55));
 }
 
+.deep-card:hover::before,
 .deep-card:hover::after {
   opacity: 1;
 }
@@ -254,12 +290,13 @@
 .stage-glass {
   position: relative;
   background:
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 2 2' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='1' height='1' fill='%23ffffff' fill-opacity='0.022'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%23ffffff' fill-opacity='0.022'/%3E%3C/svg%3E") 0 0 / 2px 2px,
     radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 62%),
     linear-gradient(160deg,
       color-mix(in srgb, var(--bg-card) 68%, transparent) 0%,
       color-mix(in srgb, var(--bg-deep) 14%, color-mix(in srgb, var(--bg-alt) 78%, transparent)) 100%);
-  backdrop-filter: blur(24px) saturate(155%);
-  -webkit-backdrop-filter: blur(24px) saturate(155%);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
   color: var(--text-main);
   border: 1px solid color-mix(in srgb, var(--border-line) 75%, rgba(255, 255, 255, 0.22));
   border-radius: 26px;
@@ -269,8 +306,28 @@
   transition: box-shadow 340ms var(--ease-ui), border-color 300ms var(--ease-ui);
 }
 
+.stage-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(112deg, transparent 12%, color-mix(in srgb, var(--accent) 70%, #ffffff) 50%, transparent 88%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  transition: opacity 320ms var(--ease-ui);
+}
+
 .stage-glass:hover {
   border-color: color-mix(in srgb, var(--accent) 52%, var(--border-line));
+}
+
+.stage-glass:hover::before {
+  opacity: 1;
 }
 
 .glass-pill {
@@ -363,6 +420,30 @@
 
 .tactile-btn:active {
   transform: scale(0.97);
+}
+
+.glint-btn {
+  position: relative;
+}
+
+.glint-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(110deg, transparent 15%, color-mix(in srgb, var(--accent) 85%, #ffffff) 50%, transparent 85%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  transition: opacity 280ms var(--ease-ui);
+}
+
+.glint-btn:hover::before {
+  opacity: 1;
 }
 
 .tabular-nums {

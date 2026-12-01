@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { ArrowDown, Layers, Zap } from 'lucide-react';
 import BatteryCell3D from '../three/BatteryCell3D';
 import FluidBackdrop3D from '../three/FluidBackdrop3D';
@@ -11,12 +11,23 @@ const HIGHLIGHTS = [
   { label: 'Plant Engineering', value: 'In-House Built', note: 'Custom fiberglass reactors & automation' },
 ];
 
+const HERO_WORDS = [
+  { text: 'Inside', accent: false },
+  { text: 'a', accent: false },
+  { text: 'Battery', accent: true },
+  { text: 'Recycling', accent: true },
+  { text: '&', accent: false },
+  { text: 'Refining', accent: false },
+  { text: 'Factory', accent: false },
+];
+
 export default function Hero() {
   const [hovered, setHovered] = useState(false);
-  const [pinnedMode, setPinnedMode] = useState('closed');
+  const [pinnedMode, setPinnedMode] = useState('auto');
   const heroRef = useRef(null);
+  const shouldReduceMotion = useReducedMotion();
 
-  const activeMode = pinnedMode !== 'closed' ? pinnedMode : hovered ? 'inside' : 'closed';
+  const activeMode = pinnedMode !== 'auto' ? pinnedMode : hovered ? 'inside' : 'closed';
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -39,14 +50,28 @@ export default function Hero() {
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 xl:pr-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-12 items-center">
-          {/* Left: Clean Simple Intro */}
+          {/* Left: Clean Simple Intro with Gateway-style masked word reveal */}
           <div className="lg:col-span-7 space-y-5">
-            <h1 className="text-3xl sm:text-5xl lg:text-[3.65rem] font-bold text-[var(--text-main)] leading-[1.06] tracking-tight">
-              Inside a{' '}
-              <span className="text-[var(--accent)]">
-                Battery Recycling
-              </span>{' '}
-              &amp; Refining Factory
+            <h1
+              aria-label="Inside a Battery Recycling & Refining Factory"
+              className="text-3xl sm:text-5xl lg:text-[3.65rem] font-bold text-[var(--text-main)] leading-[1.06] tracking-tight flex flex-wrap gap-x-[0.26em]"
+            >
+              {HERO_WORDS.map((word, idx) => (
+                <span key={`${word.text}-${idx}`} className="overflow-hidden inline-block pb-1 -mb-1">
+                  <motion.span
+                    initial={shouldReduceMotion ? false : { y: '108%' }}
+                    animate={{ y: '0%' }}
+                    transition={
+                      shouldReduceMotion
+                        ? { duration: 0 }
+                        : { duration: 0.65, delay: 0.05 + idx * 0.05, ease: [0.22, 1, 0.36, 1] }
+                    }
+                    className={`inline-block ${word.accent ? 'text-[var(--accent)]' : ''}`}
+                  >
+                    {word.text}
+                  </motion.span>
+                </span>
+              ))}
             </h1>
 
             <p className="text-base sm:text-lg text-[var(--text-muted)] leading-relaxed max-w-xl">
@@ -57,7 +82,7 @@ export default function Hero() {
               <button
                 type="button"
                 onClick={() => scrollTo('intro')}
-                className="tactile-btn inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[var(--accent)] text-[var(--accent-text)] font-bold text-sm shadow-lg cursor-pointer hover:opacity-95"
+                className="tactile-btn glint-btn inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[var(--accent)] text-[var(--accent-text)] font-bold text-sm shadow-lg cursor-pointer hover:opacity-95"
               >
                 Start Guided Tour
                 <ArrowDown className="w-4 h-4" />
@@ -66,7 +91,7 @@ export default function Hero() {
               <button
                 type="button"
                 onClick={() => scrollTo('degradation')}
-                className="tactile-btn inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[var(--bg-card)]/75 backdrop-blur-md border border-[var(--border-line)] text-[var(--text-main)] font-semibold text-sm hover:border-[var(--accent)] cursor-pointer"
+                className="tactile-btn glint-btn inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[var(--bg-card)]/75 backdrop-blur-md border border-[var(--border-line)] text-[var(--text-main)] font-semibold text-sm hover:border-[var(--accent)] cursor-pointer"
               >
                 Try Live Ion Simulation
               </button>
@@ -78,11 +103,7 @@ export default function Hero() {
             style={{ y: cardFloatY, scale: cardScale }}
             className="lg:col-span-5 will-change-transform"
           >
-            <div
-              onPointerEnter={() => setHovered(true)}
-              onPointerLeave={() => setHovered(false)}
-              className="relative flex flex-col items-center"
-            >
+            <div className="relative flex flex-col items-center">
               {/* Soft borderless atmospheric glow behind the open 3D cell */}
               <div
                 aria-hidden="true"
@@ -93,7 +114,20 @@ export default function Hero() {
                 }}
               />
 
-              <div className="relative w-full h-[270px] sm:h-[450px]">
+              <div
+                onPointerEnter={(e) => {
+                  if (e.pointerType === 'mouse' && pinnedMode === 'auto') {
+                    setHovered(true);
+                  }
+                }}
+                onPointerLeave={() => {
+                  setHovered(false);
+                  if (pinnedMode === 'closed') {
+                    setPinnedMode('auto');
+                  }
+                }}
+                className="relative w-full h-[270px] sm:h-[450px]"
+              >
                 <BatteryCell3D mode={activeMode} />
               </div>
 
@@ -110,7 +144,10 @@ export default function Hero() {
                     <button
                       key={opt.id}
                       type="button"
-                      onClick={() => setPinnedMode(opt.id)}
+                      onClick={() => {
+                        setHovered(false);
+                        setPinnedMode(opt.id);
+                      }}
                       className="relative px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer transition-colors"
                       style={{ color: active ? 'var(--accent-text)' : 'var(--text-main)' }}
                     >

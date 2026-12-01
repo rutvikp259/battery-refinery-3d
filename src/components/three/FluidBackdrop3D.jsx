@@ -157,8 +157,9 @@ export default function FluidBackdrop3D() {
       <ViewportCanvas
         camera={{ position: [0, 0, 1], fov: 45 }}
         fallbackLabel=""
-        rootMargin="200px 0px 200px 0px"
+        rootMargin="180px 0px 180px 0px"
         eager={true}
+        immediate={true}
         minimal={true}
       >
         <SilkPlane swatches={swatches} isDark={isDark} />

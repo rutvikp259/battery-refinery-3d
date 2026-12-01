@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Play, Pause } from 'lucide-react';
 import SectionWrapper from '../layout/SectionWrapper';
 import SectionTitle from '../ui/SectionTitle';
 import StatCounter from '../ui/StatCounter';
@@ -64,7 +65,21 @@ function StepDetailCard({ step }) {
 
 export default function RecyclingProcess() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [autoPlay, setAutoPlay] = useState(false);
   const selectedStep = physicalSteps[activeIndex] || physicalSteps[0];
+
+  useEffect(() => {
+    if (!autoPlay) return undefined;
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % physicalSteps.length);
+    }, 3600);
+    return () => clearInterval(timer);
+  }, [autoPlay]);
+
+  const selectStep = (i) => {
+    setAutoPlay(false);
+    setActiveIndex(i);
+  };
 
   return (
     <SectionWrapper id="recycling-process" alt={true}>
@@ -83,7 +98,20 @@ export default function RecyclingProcess() {
       </div>
 
       {/* Pure 3D Shredding & Pre-Processing Line */}
-      <GlassStageFrame tiltStrength={2.2} className="stage-glass overflow-hidden mb-8">
+      <GlassStageFrame tiltStrength={2.2} className="stage-glass overflow-hidden mb-8 relative">
+        <button
+          type="button"
+          onClick={() => setAutoPlay((p) => !p)}
+          className={`tactile-btn absolute top-3.5 left-3.5 z-20 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold shadow-md cursor-pointer ${
+            autoPlay
+              ? 'bg-[var(--accent)] text-[var(--accent-text)]'
+              : 'bg-[var(--bg-deep)] text-[var(--text-on-deep)]'
+          }`}
+        >
+          {autoPlay ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+          <span>{autoPlay ? 'Pause Line Tour' : 'Play Line Tour'}</span>
+        </button>
+
         <div className="relative z-10 h-[300px] sm:h-[350px]">
           <PreProcess3D activeIndex={activeIndex} />
         </div>
@@ -98,7 +126,7 @@ export default function RecyclingProcess() {
                 name={step.title}
                 description={step.description}
                 isActive={activeIndex === i}
-                onClick={() => setActiveIndex(i)}
+                onClick={() => selectStep(i)}
               />
               {activeIndex === i && (
                 <div className="lg:hidden">

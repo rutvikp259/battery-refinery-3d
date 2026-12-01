@@ -143,11 +143,14 @@ function CrystalCluster({ color, isPowder }) {
       </Float>
 
       <ContactShadows
+        key={isPowder ? 'powder' : 'crystal'}
         position={[0, -1.16, 0]}
         opacity={0.46}
         scale={4.2}
         blur={2.4}
         far={2.4}
+        frames={1}
+        resolution={256}
         color="#020617"
       />
     </group>

@@ -7,6 +7,9 @@ import StudioLighting3D from './StudioLighting3D';
 import { useApp } from '../../hooks/useApp';
 import { isDarkColor, mixHex } from '../../utils/colorUtils';
 
+const CYMATIC_COUNT = 64;
+const HALO_DUMMY = new THREE.Object3D();
+
 // 20 luminous ions shuttling through perforated separator pores (amber + cool blue)
 const FLOW_IONS = Array.from({ length: 20 }, (_, i) => ({
   id: i,
@@ -30,12 +33,12 @@ function createBatteryWrapTexture(swatches = ['#000000', '#1C0F29', '#E57E38']) 
   const accent10 = swatches[2] || '#E57E38';
 
   const bodyBase = isDarkColor(secondary30)
-    ? mixHex(secondary30, '#FFFFFF', 0.08)
-    : mixHex(secondary30, '#000000', 0.14);
-  const bodyHighlight = mixHex(bodyBase, '#FFFFFF', 0.22);
-  const bodyEdge = mixHex(bodyBase, '#000000', 0.36);
+    ? mixHex(secondary30, '#000000', 0.08)
+    : mixHex(secondary30, '#000000', 0.16);
+  const bodyHighlight = mixHex(secondary30, '#FFFFFF', 0.06);
+  const bodyEdge = mixHex(secondary30, '#000000', 0.48);
 
-  // Clean silky gradient across 360 deg circumference (zero barcode stripes)
+  // Rich true-color gradient across 360 deg circumference without milky white wash
   const grad = ctx.createLinearGradient(0, 0, W, 0);
   grad.addColorStop(0, bodyEdge);
   grad.addColorStop(0.28, bodyBase);
@@ -50,14 +53,14 @@ function createBatteryWrapTexture(swatches = ['#000000', '#1C0F29', '#E57E38']) 
   ctx.fillRect(0, 0, W, 38);
   ctx.fillRect(0, H - 38, W, 38);
 
-  // Crisp accent stripes synced to 10% theme accent
+  // Crisp vivid accent stripes synced strictly to 10% theme accent
   ctx.fillStyle = accent10;
   ctx.fillRect(0, 56, W, 38);
   ctx.fillRect(0, H - 94, W, 38);
 
-  ctx.fillStyle = mixHex(accent10, '#FFFFFF', 0.55);
-  ctx.fillRect(0, 98, W, 5);
-  ctx.fillRect(0, H - 99, W, 5);
+  ctx.fillStyle = mixHex(accent10, '#FFFFFF', 0.35);
+  ctx.fillRect(0, 98, W, 4);
+  ctx.fillRect(0, H - 98, W, 4);
 
   // Razor-sharp HD typography centered on +Z face (x = W / 2)
   const cx = W / 2;
@@ -263,6 +266,8 @@ function CellAssembly({ mode, swatches }) {
   const capRef = useRef(null);
   const baseRef = useRef(null);
   const ionRefs = useRef([]);
+  const haloMeshRef = useRef(null);
+  const haloMatRef = useRef(null);
 
   const sw0 = swatches?.[0] || '#000000';
   const sw1 = swatches?.[1] || '#1C0F29';
@@ -378,11 +383,62 @@ function CellAssembly({ mode, swatches }) {
       mesh.position.set(xMove, ion.y, ion.z);
       mesh.scale.setScalar(ionVisibility * (0.75 + f * 0.35));
     });
+
+    // Local Cymatic Morphing Particle Halo (Outer ring -> Cutaway helix -> Ion dipole wave)
+    const haloMesh = haloMeshRef.current;
+    if (haloMesh) {
+      const pScale = 0.72 + o * 0.22 + f * 0.28;
+      for (let i = 0; i < CYMATIC_COUNT; i++) {
+        const frac = i / CYMATIC_COUNT;
+        const theta = frac * Math.PI * 2 + t * 0.26;
+
+        // Form 1: Calm equatorial orbit around closed cell
+        const r1 = 1.02 + Math.sin(theta * 3 - t * 0.9) * 0.06;
+        const x1 = Math.cos(theta) * r1;
+        const y1 = Math.sin(theta * 2 + t * 0.7) * 0.1;
+        const z1 = Math.sin(theta) * r1;
+
+        // Form 2: Tall cymatic spiral shell in Cutaway mode
+        const r2 = 1.06 + Math.cos(theta * 4 + t * 1.1) * 0.12;
+        const x2 = Math.cos(theta) * r2;
+        const y2 = ((i % 2 === 0 ? 1 : -1) * Math.sin(frac * Math.PI * 2 + t * 0.6)) * 0.92;
+        const z2 = Math.sin(theta) * r2;
+
+        // Form 3: Figure-8 Lissajous ion dipole stream in Ion Flow mode
+        const x3 = Math.cos(theta) * 1.24;
+        const y3 = Math.sin(theta * 2 + t * 1.2) * 0.72;
+        const z3 = Math.sin(theta) * 0.56;
+
+        const mx = THREE.MathUtils.lerp(THREE.MathUtils.lerp(x1, x2, o), x3, f);
+        const my = THREE.MathUtils.lerp(THREE.MathUtils.lerp(y1, y2, o), y3, f);
+        const mz = THREE.MathUtils.lerp(THREE.MathUtils.lerp(z1, z2, o), z3, f);
+
+        HALO_DUMMY.position.set(mx, my, mz);
+        HALO_DUMMY.scale.setScalar(pScale * (0.75 + 0.35 * Math.sin(t * 2 + i)));
+        HALO_DUMMY.updateMatrix();
+        haloMesh.setMatrixAt(i, HALO_DUMMY.matrix);
+      }
+      haloMesh.instanceMatrix.needsUpdate = true;
+    }
+
+    if (haloMatRef.current) {
+      haloMatRef.current.opacity = 0.38 + o * 0.18 + f * 0.24;
+    }
   });
 
   return (
     <group position={[0, -0.02, 0]} scale={0.86}>
       <Float speed={1.25} rotationIntensity={0.04} floatIntensity={0.08}>
+        <instancedMesh ref={haloMeshRef} args={[null, null, CYMATIC_COUNT]}>
+          <sphereGeometry args={[0.022, 8, 8]} />
+          <meshBasicMaterial
+            ref={haloMatRef}
+            color={sw2}
+            transparent
+            opacity={0.4}
+            depthWrite={false}
+          />
+        </instancedMesh>
         <group ref={rootRef} rotation={[0.15, 0, 0]}>
           {/* Outer Metallic Theme-Matched 3.7V LITHIUM-ION Wrap Sleeve (96 segs ultra-smooth) */}
           <mesh ref={sleeveRef} rotation={[0, Math.PI, 0]}>
@@ -390,10 +446,10 @@ function CellAssembly({ mode, swatches }) {
             <meshPhysicalMaterial
               ref={sleeveMatRef}
               map={wrapTex}
-              metalness={0.38}
-              roughness={0.38}
-              clearcoat={0.28}
-              clearcoatRoughness={0.25}
+              metalness={0.12}
+              roughness={0.44}
+              clearcoat={0.16}
+              clearcoatRoughness={0.34}
               transparent
               side={THREE.DoubleSide}
             />
@@ -575,6 +631,8 @@ function CellAssembly({ mode, swatches }) {
         scale={4.8}
         blur={3.0}
         far={2.8}
+        frames={1}
+        resolution={256}
         color="#0f172a"
       />
     </group>
@@ -593,6 +651,7 @@ export default function BatteryCell3D({ mode = 'closed', isOpen, exploded = fals
       camera={{ position: [0.22, 0.72, 5.25], fov: 36 }}
       fallbackLabel="Loading 3D battery view..."
       eager={true}
+      immediate={true}
     >
       <StudioLighting3D sparkleCount={8} sparkleColor={accentColor} sparkleScale={[3.6, 3.0, 3.6]} />
       <CellAssembly mode={resolvedMode} swatches={swatches} />

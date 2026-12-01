@@ -6,10 +6,10 @@ import ViewportCanvas from './ViewportCanvas';
 import StudioLighting3D from './StudioLighting3D';
 
 const CAMERA_STOPS = {
-  overview: { pos: [0, 2.5, 6.1], target: [0, 0.35, 0] },
-  testing: { pos: [-2.05, 1.45, 2.75], target: [-2.05, 0.35, 0] },
-  fume: { pos: [0, 1.55, 2.85], target: [0, 0.6, -0.15] },
-  radiation: { pos: [2.05, 1.45, 2.75], target: [2.05, 0.45, 0] },
+  overview: { pos: [0, 2.5, 6.1], target: [0, 0.3, 0] },
+  testing: { pos: [-1.7, 1.55, 3.3], target: [-1.55, 0.35, 0] },
+  fume: { pos: [0, 1.55, 3.1], target: [0, 0.55, -0.1] },
+  radiation: { pos: [1.7, 1.55, 3.3], target: [1.55, 0.4, 0] },
 };
 
 function createErlenmeyerGeometry() {
@@ -438,6 +438,8 @@ function LabEquipment({ activeStop }) {
         scale={9}
         blur={2.2}
         far={2.5}
+        frames={1}
+        resolution={256}
         color="#020617"
       />
     </group>
@@ -457,6 +459,7 @@ export default function LabScene3D({ activeStop = 'overview' }) {
       <CameraRig activeStop={activeStop} controlsRef={controlsRef} />
       <OrbitControls
         ref={controlsRef}
+        target={CAMERA_STOPS.overview.target}
         enableZoom={true}
         minDistance={2.2}
         maxDistance={8.5}

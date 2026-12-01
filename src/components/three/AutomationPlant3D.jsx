@@ -12,10 +12,10 @@ const CHEMISTRY_COLOR = {
 };
 
 const CAMERA_TARGETS = {
-  0: { pos: [-1.4, 2.2, 4.4], target: [-1.15, 0.25, 0.2] },
-  1: { pos: [-0.7, 2.0, 4.3], target: [-0.75, 0.2, 0.4] },
-  2: { pos: [0.3, 2.3, 4.5], target: [0.15, 0.4, 0] },
-  3: { pos: [1.5, 2.2, 4.5], target: [1.3, 0.15, 0] },
+  0: { pos: [-0.65, 2.35, 5.25], target: [-0.45, 0.16, 0.05] },
+  1: { pos: [-0.35, 2.2, 5.05], target: [-0.25, 0.16, 0.1] },
+  2: { pos: [0.15, 2.3, 5.05], target: [0.05, 0.24, 0] },
+  3: { pos: [0.65, 2.35, 5.25], target: [0.4, 0.14, 0] },
 };
 
 function createBagUpHopperGeometry() {
@@ -261,6 +261,8 @@ function PlantMachinery({ activeStep, chemistry }) {
         scale={9}
         blur={2.2}
         far={2.8}
+        frames={1}
+        resolution={256}
         color="#020617"
       />
     </group>
@@ -280,6 +282,7 @@ export default function AutomationPlant3D({ activeStep = 0, chemistry = 'NMC' })
       <AutomationCamera activeStep={activeStep} controlsRef={controlsRef} />
       <OrbitControls
         ref={controlsRef}
+        target={CAMERA_TARGETS[0].target}
         enableZoom={true}
         minDistance={2.6}
         maxDistance={8.5}

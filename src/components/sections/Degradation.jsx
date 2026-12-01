@@ -3,6 +3,7 @@ import { Zap, RotateCcw, AlertTriangle, ShieldCheck } from 'lucide-react';
 import SectionWrapper from '../layout/SectionWrapper';
 import SectionTitle from '../ui/SectionTitle';
 import Degradation3D from '../three/Degradation3D';
+import GlassStageFrame from '../ui/GlassStageFrame';
 import { chapters } from '../../data/chapters';
 
 const chapter = chapters[3];
@@ -52,7 +53,7 @@ export default function Degradation() {
         subtitle="When 20% of lithium ions stay trapped and stop returning, EV life ends — and recycling begins."
       />
 
-      <div className="deep-card ambient-stage-glow overflow-hidden mb-8 shadow-lg">
+      <GlassStageFrame tiltStrength={2.0} className="deep-card ambient-stage-glow overflow-hidden mb-8 shadow-lg">
         {/* Interactive Controls */}
         <div className="relative z-10 p-4 border-b border-[var(--border-deep)] flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -105,7 +106,7 @@ export default function Degradation() {
         {/* 3D Simulation + Live Telemetry */}
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12">
           <div className="lg:col-span-8 p-4 border-b lg:border-b-0 lg:border-r border-[var(--border-deep)]">
-            <div className="h-[290px] sm:h-[340px] rounded-xl overflow-hidden bg-black/20 border border-white/10">
+            <div className="h-[290px] sm:h-[340px] rounded-xl overflow-hidden">
               <Degradation3D
                 mode={mode}
                 solidState={solidState}
@@ -119,11 +120,11 @@ export default function Degradation() {
             <div className="grid grid-cols-2 gap-3">
               <div className="p-3 rounded-xl bg-black/25 border border-[var(--border-deep)]">
                 <div className="text-[11px] text-[var(--text-on-deep-muted)]">Charge Level</div>
-                <div className="text-xl font-bold font-mono text-white tabular-nums mt-0.5">{soc}%</div>
+                <div className="text-xl font-bold font-mono text-[var(--text-on-deep)] tabular-nums mt-0.5">{soc}%</div>
               </div>
               <div className="p-3 rounded-xl bg-black/25 border border-[var(--border-deep)]">
                 <div className="text-[11px] text-[var(--text-on-deep-muted)]">Cycles Used</div>
-                <div className="text-xl font-bold font-mono text-white tabular-nums mt-0.5">{cycles}</div>
+                <div className="text-xl font-bold font-mono text-[var(--text-on-deep)] tabular-nums mt-0.5">{cycles}</div>
               </div>
               <div className="p-3 rounded-xl bg-black/25 border border-[var(--border-deep)]">
                 <div className="text-[11px] text-[var(--text-on-deep-muted)]">Stuck Ions</div>
@@ -159,7 +160,7 @@ export default function Degradation() {
             </div>
           </div>
         </div>
-      </div>
+      </GlassStageFrame>
     </SectionWrapper>
   );
 }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Howl } from 'howler';
-import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, FileText, ChevronDown } from 'lucide-react';
+import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, FileText, ChevronDown, ChevronUp } from 'lucide-react';
 import { chapters } from '../../data/chapters';
 import { audioScripts } from '../../data/audioScripts';
 import { useApp } from '../../hooks/useApp';
@@ -15,6 +15,7 @@ export default function AudioPlayer() {
   const [rateIndex, setRateIndex] = useState(0);
   const [progressState, setProgressState] = useState({ track: '', pct: 0 });
   const [showScript, setShowScript] = useState(false);
+  const [minimized, setMinimized] = useState(false);
   const [hasInteracted, setHasInteracted] = useState(false);
 
   const howlRef = useRef(null);
@@ -128,8 +129,37 @@ export default function AudioPlayer() {
     document.getElementById(target.sectionId)?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  if (minimized) {
+    return (
+      <div className="fixed bottom-3 right-3 sm:right-5 sm:bottom-5 z-40">
+        <div className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-[var(--bg-deep)] text-[var(--text-on-deep)] border border-[var(--border-deep)] shadow-xl">
+          <button
+            type="button"
+            onClick={togglePlay}
+            aria-label={isPlaying ? 'Pause audio' : 'Play audio'}
+            className="tactile-btn w-7 h-7 rounded-full bg-[var(--accent)] text-[var(--accent-text)] flex items-center justify-center shrink-0 cursor-pointer"
+          >
+            {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 ml-0.5" />}
+          </button>
+          <span className="text-[11px] font-semibold pr-1">
+            Voice · {String(activeChapter.number).padStart(2, '0')}/12
+          </span>
+          <button
+            type="button"
+            onClick={() => setMinimized(false)}
+            aria-label="Expand audio guide"
+            title="Expand audio guide"
+            className="w-7 h-7 rounded-full bg-[var(--bg-deep-soft)] flex items-center justify-center cursor-pointer"
+          >
+            <ChevronUp className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="fixed bottom-3 left-3 right-3 sm:left-auto sm:right-5 sm:bottom-5 z-40 sm:w-[410px]">
+    <div className="fixed bottom-2.5 left-2.5 right-2.5 sm:left-auto sm:right-4 sm:bottom-4 z-40 sm:w-[376px]">
       <AnimatePresence>
         {showScript && (
           <motion.div
@@ -254,6 +284,19 @@ export default function AudioPlayer() {
               title="Auto-play next part as you scroll"
             >
               Auto
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setShowScript(false);
+                setMinimized(true);
+              }}
+              aria-label="Minimize audio guide"
+              title="Minimize audio bar"
+              className="w-7 h-7 rounded-lg flex items-center justify-center bg-[var(--bg-deep-soft)] cursor-pointer"
+            >
+              <ChevronDown className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>

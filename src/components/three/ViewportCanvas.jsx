@@ -1,7 +1,41 @@
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { Component, Suspense, useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { Power } from 'lucide-react';
+import { AlertTriangle, Power, RefreshCw } from 'lucide-react';
 import OrbitalLoader from '../ui/OrbitalLoader';
+
+class CanvasErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      if (this.props.minimal) {
+        return <div className="w-full h-full" />;
+      }
+      return (
+        <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-6 text-center bg-transparent text-[var(--text-main)]">
+          <AlertTriangle className="w-6 h-6 text-[var(--accent)]" />
+          <div className="text-xs font-semibold">3D WebGL view paused on this device</div>
+          <button
+            type="button"
+            onClick={() => this.setState({ hasError: false })}
+            className="tactile-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold cursor-pointer"
+          >
+            <RefreshCw className="w-3 h-3" />
+            <span>Retry 3D</span>
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 export default function ViewportCanvas({
   children,
@@ -47,11 +81,12 @@ export default function ViewportCanvas({
   return (
     <div ref={containerRef} className="relative w-full h-full">
       {shouldMountCanvas ? (
-        <>
+        <CanvasErrorBoundary minimal={minimal}>
           <Suspense fallback={<OrbitalLoader mode="loading" label={cleanTitle} minimal={minimal} />}>
             <Canvas
               camera={camera}
-              dpr={[1, 2]}
+              dpr={[1, 2.5]}
+              gl={{ alpha: true, antialias: true, toneMappingExposure: 1.05 }}
               onCreated={() => setCanvasReady(true)}
             >
               {children}
@@ -74,13 +109,13 @@ export default function ViewportCanvas({
                 setActivated(false);
               }}
               title="Pause 3D model to save GPU power"
-              className="absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-[11px] font-mono text-white/80 hover:text-white cursor-pointer transition-colors"
+              className="glass-pill absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono opacity-85 hover:opacity-100 cursor-pointer transition-opacity"
             >
               <Power className="w-3 h-3 text-[var(--accent)]" />
               <span>Pause 3D</span>
             </button>
           )}
-        </>
+        </CanvasErrorBoundary>
       ) : (
         <OrbitalLoader
           mode={eager ? 'loading' : 'standby'}

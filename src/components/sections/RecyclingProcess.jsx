@@ -5,6 +5,7 @@ import SectionTitle from '../ui/SectionTitle';
 import StatCounter from '../ui/StatCounter';
 import ProcessStep from '../ui/ProcessStep';
 import PreProcess3D from '../three/PreProcess3D';
+import GlassStageFrame from '../ui/GlassStageFrame';
 import { chapters } from '../../data/chapters';
 import { processSteps } from '../../data/processSteps';
 
@@ -49,7 +50,7 @@ function StepDetailCard({ step }) {
           <div className="text-xs font-semibold text-[var(--accent)] mb-2">Comes Out</div>
           <ul className="space-y-1">
             {step.outputs.map((item) => (
-              <li key={item} className="text-xs text-white flex items-center gap-2">
+              <li key={item} className="text-xs text-[var(--text-on-deep)] flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E] shrink-0" />
                 <span>{item}</span>
               </li>
@@ -82,11 +83,11 @@ export default function RecyclingProcess() {
       </div>
 
       {/* Pure 3D Shredding & Pre-Processing Line */}
-      <div className="deep-card ambient-stage-glow overflow-hidden mb-8">
+      <GlassStageFrame tiltStrength={2.2} className="stage-glass overflow-hidden mb-8">
         <div className="relative z-10 h-[300px] sm:h-[350px]">
           <PreProcess3D activeIndex={activeIndex} />
         </div>
-      </div>
+      </GlassStageFrame>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-6 space-y-2.5">

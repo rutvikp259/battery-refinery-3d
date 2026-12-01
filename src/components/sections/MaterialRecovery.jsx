@@ -2,6 +2,7 @@ import { useState } from 'react';
 import SectionWrapper from '../layout/SectionWrapper';
 import SectionTitle from '../ui/SectionTitle';
 import MaterialCrystal3D from '../three/MaterialCrystal3D';
+import GlassStageFrame from '../ui/GlassStageFrame';
 import { chapters } from '../../data/chapters';
 import { products } from '../../data/products';
 
@@ -24,7 +25,7 @@ export default function MaterialRecovery() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* Left: Pure Interactive 3D Specimen Viewer */}
-        <div className="lg:col-span-5 deep-card ambient-stage-glow overflow-hidden flex flex-col justify-between">
+        <GlassStageFrame className="lg:col-span-5 stage-glass overflow-hidden flex flex-col justify-between">
           <div className="relative z-10 h-[280px] sm:h-[320px]">
             <MaterialCrystal3D
               color={active.id === 'lithium-carbonate' ? '#F8FAFC' : active.color}
@@ -32,18 +33,18 @@ export default function MaterialRecovery() {
             />
           </div>
 
-          <div className="relative z-10 p-5 border-t border-[var(--border-deep)] space-y-2">
+          <div className="relative z-10 p-5 border-t border-[var(--border-line)] space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-[var(--accent)]">
                 {active.name} · {active.use}
               </span>
-              <span className="font-mono text-xs text-white/80">{active.formula}</span>
+              <span className="font-mono text-xs text-[var(--text-muted)]">{active.formula}</span>
             </div>
-            <p className="text-xs sm:text-sm text-[var(--text-on-deep-muted)] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
               {active.description}
             </p>
           </div>
-        </div>
+        </GlassStageFrame>
 
         {/* Right: 5 Selectable Material Cards + Electro-winning Note */}
         <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">

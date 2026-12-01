@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { OrbitControls } from '@react-three/drei';
+import { ContactShadows, OrbitControls, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
 import ViewportCanvas from './ViewportCanvas';
+import StudioLighting3D from './StudioLighting3D';
 
 const CAMERA_TARGETS = {
   0: { pos: [-2.4, 2.0, 3.6], target: [-2.1, 0.35, 0] },
@@ -11,6 +12,33 @@ const CAMERA_TARGETS = {
   3: { pos: [1.1, 2.1, 3.5], target: [1.05, 0.45, 0] },
   4: { pos: [2.3, 2.1, 3.5], target: [2.15, 0.35, 0] },
 };
+
+const SHREDDER_BLADES = [-0.28, -0.14, 0, 0.14, 0.28];
+
+function createCycloneHopperGeometry() {
+  const pts = [
+    new THREE.Vector2(0.08, -0.26),
+    new THREE.Vector2(0.22, -0.26),
+    new THREE.Vector2(0.4, 0.16),
+    new THREE.Vector2(0.44, 0.24),
+    new THREE.Vector2(0.39, 0.24),
+    new THREE.Vector2(0.2, -0.22),
+    new THREE.Vector2(0.08, -0.22),
+  ];
+  return new THREE.LatheGeometry(pts, 36);
+}
+
+function createVaporHoodGeometry() {
+  const pts = [
+    new THREE.Vector2(0.38, -0.12),
+    new THREE.Vector2(0.24, 0.08),
+    new THREE.Vector2(0.24, 0.24),
+    new THREE.Vector2(0.2, 0.24),
+    new THREE.Vector2(0.2, 0.08),
+    new THREE.Vector2(0.33, -0.12),
+  ];
+  return new THREE.LatheGeometry(pts, 32);
+}
 
 function ConveyorCamera({ activeIndex, controlsRef }) {
   const desiredPos = useRef(new THREE.Vector3(...CAMERA_TARGETS[0].pos));
@@ -48,147 +76,197 @@ function ShredderAndLine({ activeIndex }) {
   const movingPackRef = useRef(null);
   const powderDropRef = useRef(null);
 
+  const hopperGeo = useMemo(() => createCycloneHopperGeometry(), []);
+  const hoodGeo = useMemo(() => createVaporHoodGeometry(), []);
+
+  useEffect(() => {
+    return () => {
+      hopperGeo.dispose();
+      hoodGeo.dispose();
+    };
+  }, [hopperGeo, hoodGeo]);
+
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
 
-    // Counter-rotating shredder rollers
     if (rollerARef.current) rollerARef.current.rotation.z -= delta * 3.5;
     if (rollerBRef.current) rollerBRef.current.rotation.z += delta * 3.5;
 
-    // Pack gliding along conveyor line
     if (movingPackRef.current) {
-      const cycle = ((t * 0.32) % 1);
+      const cycle = (t * 0.32) % 1;
       movingPackRef.current.position.x = -2.3 + cycle * 3.2;
     }
 
-    // Black mass powder dropping into collection hopper
     if (powderDropRef.current) {
-      const drop = ((t * 1.4) % 1);
+      const drop = (t * 1.4) % 1;
       powderDropRef.current.position.y = 0.48 - drop * 0.45;
-      powderDropRef.current.scale.setScalar(0.8 + Math.sin(drop * Math.PI) * 0.4);
+      powderDropRef.current.scale.setScalar(0.8 + Math.sin(drop * Math.PI) * 0.38);
     }
   });
 
   return (
     <group>
-      {/* Main Factory Floor Base */}
-      <mesh position={[0, -0.58, 0]}>
-        <boxGeometry args={[6.4, 0.14, 2.5]} />
-        <meshStandardMaterial color="#1E293B" roughness={0.65} />
-      </mesh>
+      {/* Brushed Industrial Plant Deck */}
+      <RoundedBox args={[6.6, 0.16, 2.6]} radius={0.04} smoothness={3} position={[0, -0.58, 0]}>
+        <meshPhysicalMaterial color="#181C24" metalness={0.78} roughness={0.34} clearcoat={0.3} />
+      </RoundedBox>
 
-      {/* Conveyor Belt Track */}
-      <mesh position={[-0.2, -0.18, 0]}>
-        <boxGeometry args={[5.2, 0.14, 0.85]} />
-        <meshStandardMaterial color="#334155" metalness={0.45} roughness={0.5} />
-      </mesh>
+      {/* Conveyor Steel Rail & Belt Bed */}
+      <RoundedBox args={[5.35, 0.14, 0.88]} radius={0.03} smoothness={3} position={[-0.2, -0.18, 0]}>
+        <meshPhysicalMaterial color="#334155" metalness={0.82} roughness={0.28} />
+      </RoundedBox>
+      <RoundedBox args={[5.3, 0.04, 0.72]} radius={0.01} smoothness={2} position={[-0.2, -0.09, 0]}>
+        <meshStandardMaterial color="#0F172A" roughness={0.78} metalness={0.2} />
+      </RoundedBox>
 
-      {/* Moving Battery Cell along Conveyor */}
-      <mesh ref={movingPackRef} position={[-2.1, 0.02, 0]}>
-        <boxGeometry args={[0.36, 0.22, 0.42]} />
-        <meshStandardMaterial color="#3B82F6" metalness={0.5} roughness={0.35} />
-      </mesh>
+      {/* Moving Metallic Battery Pack */}
+      <RoundedBox
+        ref={movingPackRef}
+        args={[0.38, 0.22, 0.42]}
+        radius={0.03}
+        smoothness={3}
+        position={[-2.1, 0.04, 0]}
+      >
+        <meshPhysicalMaterial color="#3B82F6" metalness={0.82} roughness={0.2} clearcoat={0.75} />
+      </RoundedBox>
 
-      {/* 1. Discharge Station (x = -2.1) */}
-      <group position={[-2.1, 0.25, 0]}>
-        <mesh>
-          <boxGeometry args={[0.72, 0.56, 0.96]} />
-          <meshStandardMaterial
-            color={activeIndex === 0 ? '#E89B3C' : '#475569'}
+      {/* 1. Optical-Glass Discharge Tank (x = -2.1) */}
+      <group position={[-2.1, 0.26, 0]}>
+        <RoundedBox args={[0.74, 0.58, 0.96]} radius={0.04} smoothness={3}>
+          <meshPhysicalMaterial
+            color={activeIndex === 0 ? '#E57E38' : '#64748B'}
+            roughness={0.08}
+            metalness={0.1}
+            clearcoat={1}
+            ior={1.48}
             transparent
-            opacity={0.75}
-            roughness={0.35}
+            opacity={0.42}
           />
-        </mesh>
+        </RoundedBox>
+        <RoundedBox args={[0.78, 0.08, 1.0]} radius={0.02} smoothness={2} position={[0, 0.3, 0]}>
+          <meshPhysicalMaterial color="#94A3B8" metalness={0.92} roughness={0.2} />
+        </RoundedBox>
       </group>
 
-      {/* 2. SOH Testing Gate (x = -1.05) */}
+      {/* 2. SOH Diagnostic Gantry (x = -1.05) */}
       <group position={[-1.05, 0.35, 0]}>
-        <mesh position={[0, 0, -0.44]}>
-          <boxGeometry args={[0.14, 0.85, 0.14]} />
-          <meshStandardMaterial color="#64748B" />
-        </mesh>
-        <mesh position={[0, 0, 0.44]}>
-          <boxGeometry args={[0.14, 0.85, 0.14]} />
-          <meshStandardMaterial color="#64748B" />
-        </mesh>
-        <mesh position={[0, 0.42, 0]}>
-          <boxGeometry args={[0.3, 0.16, 1.02]} />
-          <meshStandardMaterial
+        <RoundedBox args={[0.14, 0.86, 0.14]} radius={0.02} smoothness={2} position={[0, 0, -0.44]}>
+          <meshPhysicalMaterial color="#64748B" metalness={0.9} roughness={0.22} />
+        </RoundedBox>
+        <RoundedBox args={[0.14, 0.86, 0.14]} radius={0.02} smoothness={2} position={[0, 0, 0.44]}>
+          <meshPhysicalMaterial color="#64748B" metalness={0.9} roughness={0.22} />
+        </RoundedBox>
+        <RoundedBox args={[0.32, 0.16, 1.04]} radius={0.03} smoothness={3} position={[0, 0.42, 0]}>
+          <meshPhysicalMaterial
             color={activeIndex === 1 ? '#22C55E' : '#475569'}
-            emissive={activeIndex === 1 ? '#22C55E' : '#000000'}
-            emissiveIntensity={0.3}
+            emissive={activeIndex === 1 ? '#16A34A' : '#000000'}
+            emissiveIntensity={activeIndex === 1 ? 0.55 : 0}
+            metalness={0.75}
+            roughness={0.22}
           />
-        </mesh>
+        </RoundedBox>
       </group>
 
-      {/* 3. Dismantling Bench (x = 0) */}
+      {/* 3. Servo Dismantling Actuator (x = 0) */}
       <group position={[0, 0.28, 0]}>
-        <mesh position={[0, 0.25, -0.52]}>
-          <boxGeometry args={[0.7, 0.72, 0.14]} />
-          <meshStandardMaterial color={activeIndex === 2 ? '#38BDF8' : '#475569'} />
-        </mesh>
-        <mesh position={[0, 0.55, -0.22]}>
-          <boxGeometry args={[0.16, 0.16, 0.52]} />
-          <meshStandardMaterial color="#CBD5E1" metalness={0.7} />
-        </mesh>
+        <RoundedBox args={[0.72, 0.72, 0.14]} radius={0.03} smoothness={3} position={[0, 0.25, -0.52]}>
+          <meshPhysicalMaterial
+            color={activeIndex === 2 ? '#38BDF8' : '#475569'}
+            metalness={0.85}
+            roughness={0.22}
+            clearcoat={0.5}
+          />
+        </RoundedBox>
+        <RoundedBox args={[0.16, 0.16, 0.54]} radius={0.025} smoothness={3} position={[0, 0.55, -0.22]}>
+          <meshPhysicalMaterial color="#E2E8F0" metalness={0.95} roughness={0.14} />
+        </RoundedBox>
       </group>
 
-      {/* 4. Inert Nitrogen Shredder Chamber (x = 1.05) */}
+      {/* 4. Inert Nitrogen Twin-Shaft Shredder Chamber (x = 1.05) */}
       <group position={[1.05, 0.32, 0]}>
-        {/* Glass Inert Chamber */}
-        <mesh>
-          <boxGeometry args={[0.92, 0.88, 1.05]} />
-          <meshStandardMaterial
+        <RoundedBox args={[0.94, 0.88, 1.06]} radius={0.04} smoothness={4}>
+          <meshPhysicalMaterial
             color={activeIndex === 3 ? '#EF4444' : '#94A3B8'}
+            roughness={0.08}
+            metalness={0.12}
+            clearcoat={1}
+            ior={1.5}
             transparent
             opacity={0.28}
-            roughness={0.15}
           />
+        </RoundedBox>
+        {/* Flanged Overhead Vapor Recovery Hood */}
+        <mesh geometry={hoodGeo} position={[0, 0.55, 0]}>
+          <meshPhysicalMaterial color="#64748B" metalness={0.92} roughness={0.22} clearcoat={0.5} />
         </mesh>
-        {/* Top Vapor Recovery Hood */}
-        <mesh position={[0, 0.56, 0]}>
-          <cylinderGeometry args={[0.22, 0.34, 0.3, 20]} />
-          <meshStandardMaterial color="#64748B" metalness={0.7} />
-        </mesh>
-        {/* Dual Spinning Shredder Rollers */}
-        <mesh ref={rollerARef} position={[-0.16, -0.04, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.15, 0.15, 0.75, 10]} />
-          <meshStandardMaterial color="#CBD5E1" metalness={0.85} roughness={0.25} />
-        </mesh>
-        <mesh ref={rollerBRef} position={[0.16, -0.04, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.15, 0.15, 0.75, 10]} />
-          <meshStandardMaterial color="#94A3B8" metalness={0.85} roughness={0.25} />
-        </mesh>
+        {/* Twin Toothed Shredder Shafts */}
+        <group ref={rollerARef} position={[-0.17, -0.04, 0]}>
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.09, 0.09, 0.78, 16]} />
+            <meshPhysicalMaterial color="#94A3B8" metalness={0.95} roughness={0.18} />
+          </mesh>
+          {SHREDDER_BLADES.map((zPos, idx) => (
+            <mesh key={idx} position={[0, 0, zPos]} rotation={[Math.PI / 2, idx * 0.4, 0]}>
+              <cylinderGeometry args={[0.18, 0.18, 0.06, 8]} />
+              <meshPhysicalMaterial color="#E2E8F0" metalness={0.96} roughness={0.14} />
+            </mesh>
+          ))}
+        </group>
+        <group ref={rollerBRef} position={[0.17, -0.04, 0]}>
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.09, 0.09, 0.78, 16]} />
+            <meshPhysicalMaterial color="#64748B" metalness={0.95} roughness={0.18} />
+          </mesh>
+          {SHREDDER_BLADES.map((zPos, idx) => (
+            <mesh key={idx} position={[0, 0, zPos]} rotation={[Math.PI / 2, idx * 0.4 + 0.3, 0]}>
+              <cylinderGeometry args={[0.18, 0.18, 0.06, 8]} />
+              <meshPhysicalMaterial color="#CBD5E1" metalness={0.96} roughness={0.14} />
+            </mesh>
+          ))}
+        </group>
       </group>
 
-      {/* 5. Sieving & Black Mass Collection Hopper (x = 2.15) */}
+      {/* 5. Cyclone Sieve & Black Mass Hopper (x = 2.15) */}
       <group position={[2.15, 0.15, 0]}>
-        {/* Vibrating Sieve Screen */}
-        <mesh position={[0, 0.38, 0]} rotation={[0, 0, -0.15]}>
-          <boxGeometry args={[0.78, 0.06, 0.86]} />
-          <meshStandardMaterial color="#E2E8F0" metalness={0.6} />
-        </mesh>
-        {/* Falling Black Mass Stream */}
+        <RoundedBox
+          args={[0.8, 0.06, 0.88]}
+          radius={0.02}
+          smoothness={3}
+          position={[0, 0.38, 0]}
+          rotation={[0, 0, -0.15]}
+        >
+          <meshPhysicalMaterial color="#E2E8F0" metalness={0.9} roughness={0.2} />
+        </RoundedBox>
         <mesh ref={powderDropRef} position={[0, 0.18, 0]}>
-          <sphereGeometry args={[0.11, 14, 14]} />
-          <meshStandardMaterial color="#18181B" roughness={0.9} />
+          <sphereGeometry args={[0.1, 14, 14]} />
+          <meshStandardMaterial color="#18181B" roughness={0.85} metalness={0.2} />
         </mesh>
-        {/* Black Mass Hopper Bin */}
-        <mesh position={[0, -0.22, 0]}>
-          <cylinderGeometry args={[0.38, 0.24, 0.52, 24]} />
-          <meshStandardMaterial
-            color={activeIndex === 4 ? '#B9F12F' : '#475569'}
-            roughness={0.4}
-            metalness={0.4}
+        <mesh geometry={hopperGeo} position={[0, -0.18, 0]}>
+          <meshPhysicalMaterial
+            color={activeIndex === 4 ? '#E57E38' : '#64748B'}
+            metalness={0.9}
+            roughness={0.22}
+            clearcoat={0.6}
           />
         </mesh>
-        {/* Foil Scrap Side Bin (Cu/Al) */}
-        <mesh position={[0.55, -0.32, 0.55]}>
-          <boxGeometry args={[0.38, 0.32, 0.38]} />
-          <meshStandardMaterial color="#D97706" metalness={0.75} roughness={0.3} />
-        </mesh>
+        <RoundedBox
+          args={[0.4, 0.32, 0.4]}
+          radius={0.03}
+          smoothness={3}
+          position={[0.56, -0.32, 0.56]}
+        >
+          <meshPhysicalMaterial color="#D97A3E" metalness={0.94} roughness={0.18} clearcoat={0.7} />
+        </RoundedBox>
       </group>
+
+      <ContactShadows
+        position={[0, -0.68, 0]}
+        opacity={0.45}
+        scale={9}
+        blur={2.2}
+        far={2.5}
+        color="#020617"
+      />
     </group>
   );
 }
@@ -201,9 +279,7 @@ export default function PreProcess3D({ activeIndex = 0 }) {
       camera={{ position: CAMERA_TARGETS[0].pos, fov: 42 }}
       fallbackLabel="Loading 3D shredding & black mass line..."
     >
-      <ambientLight intensity={0.9} />
-      <directionalLight position={[5, 8, 6]} intensity={1.7} color="#ffffff" />
-      <directionalLight position={[-5, 3, -4]} intensity={0.75} color="#BAE6FD" />
+      <StudioLighting3D sparkleCount={12} sparkleColor="#E57E38" sparkleScale={[6.5, 2.4, 3.0]} />
       <ShredderAndLine activeIndex={activeIndex} />
       <ConveyorCamera activeIndex={activeIndex} controlsRef={controlsRef} />
       <OrbitControls

@@ -3,6 +3,7 @@ import { RefreshCw } from 'lucide-react';
 import SectionWrapper from '../layout/SectionWrapper';
 import SectionTitle from '../ui/SectionTitle';
 import SohSorter3D from '../three/SohSorter3D';
+import GlassStageFrame from '../ui/GlassStageFrame';
 import { chapters } from '../../data/chapters';
 
 const chapter = chapters[7];
@@ -70,7 +71,7 @@ export default function SecondLife() {
       />
 
       {/* Pure 3D SOH Testing & Sorting Station */}
-      <div className="deep-card ambient-stage-glow overflow-hidden mb-8 relative">
+      <GlassStageFrame tiltStrength={2.2} className="stage-glass overflow-hidden mb-8 relative">
         <button
           type="button"
           onClick={cycleNextBin}
@@ -83,7 +84,7 @@ export default function SecondLife() {
         <div className="h-[340px] sm:h-[380px] relative">
           <SohSorter3D selectedId={selectedId} />
         </div>
-      </div>
+      </GlassStageFrame>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-7 clean-card p-5 sm:p-6 space-y-3">
@@ -145,7 +146,7 @@ export default function SecondLife() {
             <div className="grid grid-cols-2 gap-3 pt-1">
               <div className="p-3 rounded-xl bg-black/25 border border-[var(--border-deep)]">
                 <div className="text-[11px] text-[var(--text-on-deep-muted)]">Best Use</div>
-                <div className="text-xs font-bold text-white mt-1">{active.route}</div>
+                <div className="text-xs font-bold text-[var(--text-on-deep)] mt-1">{active.route}</div>
               </div>
               <div className="p-3 rounded-xl bg-black/25 border border-[var(--border-deep)]">
                 <div className="text-[11px] text-[var(--text-on-deep-muted)]">Second-Life Span</div>

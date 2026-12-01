@@ -3,6 +3,7 @@ import { Sun, Home, Server, Truck, RefreshCw } from 'lucide-react';
 import SectionWrapper from '../layout/SectionWrapper';
 import SectionTitle from '../ui/SectionTitle';
 import EnergySystems3D from '../three/EnergySystems3D';
+import GlassStageFrame from '../ui/GlassStageFrame';
 import { chapters } from '../../data/chapters';
 
 const chapter = chapters[8];
@@ -70,7 +71,7 @@ export default function EnergyProducts() {
       />
 
       {/* Pure 3D Product Stage */}
-      <div className="deep-card ambient-stage-glow overflow-hidden mb-8 relative">
+      <GlassStageFrame tiltStrength={2.2} className="stage-glass overflow-hidden mb-8 relative">
         <button
           type="button"
           onClick={cycleNextSystem}
@@ -83,7 +84,7 @@ export default function EnergyProducts() {
         <div className="h-[340px] sm:h-[380px] relative">
           <EnergySystems3D activeId={activeId} />
         </div>
-      </div>
+      </GlassStageFrame>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {ENERGY_PRODUCTS.map((prod) => {

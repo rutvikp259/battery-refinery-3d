@@ -5,7 +5,7 @@ const INNER_DOTS = Array.from({ length: 8 }, (_, i) => i);
 
 /**
  * Minimal 21st.dev dual-ring orbital dot vortex loader + standby 3D trigger.
- * Zero extra text chrome — just pure orbital motion and crisp Load CTA.
+ * Blends directly into active light or dark UI theme surfaces.
  */
 export default function OrbitalLoader({
   mode = 'loading',
@@ -19,13 +19,13 @@ export default function OrbitalLoader({
   const isStandby = mode === 'standby';
 
   return (
-    <div className="relative w-full h-full flex flex-col items-center justify-center gap-4 overflow-hidden select-none bg-[#070B12]/75">
+    <div className="relative w-full h-full flex flex-col items-center justify-center gap-4 overflow-hidden select-none bg-transparent">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 58%)',
+            'radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 62%)',
         }}
       />
 
@@ -61,7 +61,7 @@ export default function OrbitalLoader({
             return (
               <span
                 key={idx}
-                className="orbital-dot absolute w-1.5 h-1.5 rounded-full bg-white/85"
+                className="orbital-dot absolute w-1.5 h-1.5 rounded-full bg-[var(--text-main)] opacity-75"
                 style={{
                   left: `calc(50% + ${x.toFixed(1)}px - 3px)`,
                   top: `calc(50% + ${y.toFixed(1)}px - 3px)`,

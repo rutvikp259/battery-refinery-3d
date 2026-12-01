@@ -4,8 +4,8 @@ import { FlaskConical, Cpu, Sliders, Wrench } from 'lucide-react';
 import SectionWrapper from '../layout/SectionWrapper';
 import SectionTitle from '../ui/SectionTitle';
 import AutomationPlant3D from '../three/AutomationPlant3D';
+import GlassStageFrame from '../ui/GlassStageFrame';
 import { chapters } from '../../data/chapters';
-import { useApp } from '../../hooks/useApp';
 
 const pilotChapter = chapters[9];
 const autoChapter = chapters[10];
@@ -13,8 +13,8 @@ const autoChapter = chapters[10];
 const SCALE_DATA = [
   { stage: '2020 Lab', score: 16, label: 'Gram Scale R&D', fill: '#64748B' },
   { stage: '2022 Pilot', score: 42, label: '50 kg/day (~18 tons/yr)', fill: '#3B82F6' },
-  { stage: 'Commercial', score: 74, label: '5,000 tons/yr', fill: '#0B3048' },
-  { stage: 'Goal', score: 100, label: '1,00,000 metric tons', fill: '#22C55E' },
+  { stage: 'Commercial', score: 74, label: '5,000 tons/yr', fill: '#0EA5E9' },
+  { stage: 'Goal', score: 100, label: '1,00,000 metric tons', fill: 'var(--accent)' },
 ];
 
 const CHEMISTRY_RECIPES = {
@@ -72,13 +72,8 @@ const SOP_STEPS = [
 ];
 
 export default function SmartAutomation() {
-  const { activeTheme } = useApp();
   const [activeStep, setActiveStep] = useState(0);
   const [chemistry, setChemistry] = useState('NMC');
-
-  const isDark = activeTheme?.isDark;
-  const chartTickColor = isDark ? '#B0E0E6' : '#476351';
-  const chartAxisColor = isDark ? '#2D426B' : '#D8D1BE';
 
   return (
     <>
@@ -142,20 +137,20 @@ export default function SmartAutomation() {
                 <BarChart data={SCALE_DATA} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                   <XAxis
                     dataKey="stage"
-                    tick={{ fill: chartTickColor, fontSize: 10 }}
-                    axisLine={{ stroke: chartAxisColor }}
+                    tick={{ fill: 'var(--text-muted)', fontSize: 10 }}
+                    axisLine={{ stroke: 'var(--border-line)' }}
                     tickLine={false}
                   />
                   <YAxis domain={[0, 100]} hide />
                   <Tooltip
                     formatter={(_, __, props) => [props.payload.label, 'Capacity']}
-                    cursor={{ fill: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(11,48,72,0.05)' }}
+                    cursor={{ fill: 'color-mix(in srgb, var(--text-main) 6%, transparent)' }}
                     contentStyle={{
-                      backgroundColor: isDark ? '#1A2744' : '#FFFFFF',
-                      border: `1px solid ${chartAxisColor}`,
+                      backgroundColor: 'var(--bg-card)',
+                      border: '1px solid var(--border-line)',
                       borderRadius: '12px',
                       fontSize: '12px',
-                      color: isDark ? '#F1F5F9' : '#143320',
+                      color: 'var(--text-main)',
                     }}
                   />
                   <Bar dataKey="score" radius={[8, 8, 0, 0]}>
@@ -179,7 +174,7 @@ export default function SmartAutomation() {
         />
 
         {/* Pure 3D Plant Automation Digital Twin */}
-        <div className="deep-card ambient-stage-glow overflow-hidden mb-8 relative">
+        <GlassStageFrame tiltStrength={2.2} className="stage-glass overflow-hidden mb-8 relative">
           <div className="absolute top-3.5 left-3.5 z-20 flex items-center gap-1.5 flex-wrap">
             {Object.values(CHEMISTRY_RECIPES).map((rec) => {
               const isSelected = rec.id === chemistry;
@@ -191,7 +186,7 @@ export default function SmartAutomation() {
                   className={`px-3 py-1 rounded-full text-xs font-mono font-bold cursor-pointer transition-all ${
                     isSelected
                       ? 'bg-[var(--accent)] text-[var(--accent-text)] shadow-sm'
-                      : 'bg-black/55 backdrop-blur-md text-white/80 border border-white/15 hover:text-white'
+                      : 'glass-pill opacity-85 hover:opacity-100'
                   }`}
                 >
                   {rec.id} · {rec.temp}
@@ -203,7 +198,7 @@ export default function SmartAutomation() {
           <div className="h-[340px] sm:h-[380px] relative">
             <AutomationPlant3D activeStep={activeStep} chemistry={chemistry} />
           </div>
-        </div>
+        </GlassStageFrame>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           {SOP_STEPS.map((item, idx) => {
@@ -278,7 +273,7 @@ export default function SmartAutomation() {
             </div>
             <div className="p-3.5 rounded-xl bg-black/25 border border-[var(--border-deep)]">
               <div className="text-[11px] text-[var(--text-on-deep-muted)]">Supported Cells</div>
-              <div className="text-sm font-bold font-mono text-white mt-1.5">NMC · LFP · LCO</div>
+              <div className="text-sm font-bold font-mono text-[var(--text-on-deep)] mt-1.5">NMC · LFP · LCO</div>
             </div>
           </div>
         </div>

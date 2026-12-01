@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import SectionWrapper from '../layout/SectionWrapper';
 import SectionTitle from '../ui/SectionTitle';
 import ChemicalTank3D from '../three/ChemicalTank3D';
+import GlassStageFrame from '../ui/GlassStageFrame';
 import { chapters } from '../../data/chapters';
 
 const chapter = chapters[5];
@@ -118,7 +119,7 @@ export default function ChemicalExtraction() {
 
       {/* Pure 3D Tank + Minimal Detail Card */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-5 deep-card ambient-stage-glow overflow-hidden flex flex-col justify-between">
+        <GlassStageFrame className="lg:col-span-5 stage-glass overflow-hidden flex flex-col justify-between">
           <div className="relative z-10 h-[280px] sm:h-[320px]">
             <ChemicalTank3D
               topColor={current.topColor}
@@ -127,17 +128,17 @@ export default function ChemicalExtraction() {
             />
           </div>
 
-          <div className="relative z-10 px-4 py-3 border-t border-[var(--border-deep)] flex flex-wrap items-center gap-4 text-[11px]">
-            <span className="flex items-center gap-1.5 text-[var(--text-on-deep)]">
+          <div className="relative z-10 px-4 py-3 border-t border-[var(--border-line)] flex flex-wrap items-center gap-4 text-[11px]">
+            <span className="flex items-center gap-1.5 text-[var(--text-main)]">
               <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ backgroundColor: current.topColor }} />
               {current.topLabel}
             </span>
-            <span className="flex items-center gap-1.5 text-[var(--text-on-deep-muted)]">
+            <span className="flex items-center gap-1.5 text-[var(--text-muted)]">
               <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ backgroundColor: current.bottomColor }} />
               {current.bottomLabel}
             </span>
           </div>
-        </div>
+        </GlassStageFrame>
 
         <div className="lg:col-span-7 clean-card p-6 sm:p-7 flex flex-col justify-center overflow-hidden">
           <AnimatePresence mode="wait">

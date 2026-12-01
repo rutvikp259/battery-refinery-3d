@@ -4,6 +4,7 @@ import { Layers, Sparkles } from 'lucide-react';
 import SectionWrapper from '../layout/SectionWrapper';
 import SectionTitle from '../ui/SectionTitle';
 import BatteryAnatomy3D from '../three/BatteryAnatomy3D';
+import GlassStageFrame from '../ui/GlassStageFrame';
 import { chapters } from '../../data/chapters';
 
 const chapter = chapters[2];
@@ -85,7 +86,7 @@ export default function BatteryAnatomy() {
       {/* Interactive Layer Controls + Pure 3D Foil Stack */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-6 space-y-4">
-          <div className="deep-card ambient-stage-glow overflow-hidden relative">
+          <GlassStageFrame className="stage-glass overflow-hidden relative">
             <div className="absolute top-3 left-3 z-20 flex items-center gap-2">
               <button
                 type="button"
@@ -93,7 +94,7 @@ export default function BatteryAnatomy() {
                 className={`tactile-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer shadow-sm ${
                   scratched
                     ? 'bg-[var(--accent)] text-[var(--accent-text)]'
-                    : 'bg-black/55 backdrop-blur-md text-white border border-white/15'
+                    : 'glass-pill'
                 }`}
               >
                 <Sparkles className="w-3 h-3" />
@@ -102,7 +103,7 @@ export default function BatteryAnatomy() {
               <button
                 type="button"
                 onClick={() => setSpread((p) => !p)}
-                className="tactile-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white text-[11px] font-semibold cursor-pointer"
+                className="tactile-btn glass-pill inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer"
               >
                 <Layers className="w-3 h-3" />
                 {spread ? 'Stack' : 'Spread'}
@@ -112,7 +113,7 @@ export default function BatteryAnatomy() {
             <div className="relative z-10 h-[290px] sm:h-[330px]">
               <BatteryAnatomy3D selectedId={selectedId} spread={spread} scratched={scratched} />
             </div>
-          </div>
+          </GlassStageFrame>
 
           {/* Clickable Layer Selector List */}
           <div className="clean-card p-4 space-y-2">

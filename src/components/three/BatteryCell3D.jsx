@@ -4,42 +4,123 @@ import { ContactShadows, Float, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import ViewportCanvas from './ViewportCanvas';
 import StudioLighting3D from './StudioLighting3D';
+import { useApp } from '../../hooks/useApp';
+import { isDarkColor, mixHex } from '../../utils/colorUtils';
 
-const ORBIT_IONS = [0, 1, 2, 3, 4, 5];
+// 20 luminous ions shuttling through perforated separator pores (amber + cool blue)
+const FLOW_IONS = Array.from({ length: 20 }, (_, i) => ({
+  id: i,
+  y: -0.62 + ((i % 5) / 4) * 1.24,
+  z: -0.24 + (Math.floor(i / 5) / 3) * 0.48,
+  phase: i * 0.72,
+  isAmber: i % 2 === 0,
+}));
+
+function createBatteryWrapTexture(swatches = ['#000000', '#1C0F29', '#E57E38']) {
+  if (typeof document === 'undefined') return null;
+  const W = 2048;
+  const H = 1024;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  const secondary30 = swatches[1] || '#1C0F29';
+  const accent10 = swatches[2] || '#E57E38';
+
+  const bodyBase = isDarkColor(secondary30)
+    ? mixHex(secondary30, '#FFFFFF', 0.08)
+    : mixHex(secondary30, '#000000', 0.14);
+  const bodyHighlight = mixHex(bodyBase, '#FFFFFF', 0.22);
+  const bodyEdge = mixHex(bodyBase, '#000000', 0.36);
+
+  // Clean silky gradient across 360 deg circumference (zero barcode stripes)
+  const grad = ctx.createLinearGradient(0, 0, W, 0);
+  grad.addColorStop(0, bodyEdge);
+  grad.addColorStop(0.28, bodyBase);
+  grad.addColorStop(0.5, bodyHighlight);
+  grad.addColorStop(0.74, bodyBase);
+  grad.addColorStop(1, bodyEdge);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle dark crimped collar borders at top/bottom sleeve seams
+  ctx.fillStyle = mixHex(bodyEdge, '#000000', 0.45);
+  ctx.fillRect(0, 0, W, 38);
+  ctx.fillRect(0, H - 38, W, 38);
+
+  // Crisp accent stripes synced to 10% theme accent
+  ctx.fillStyle = accent10;
+  ctx.fillRect(0, 56, W, 38);
+  ctx.fillRect(0, H - 94, W, 38);
+
+  ctx.fillStyle = mixHex(accent10, '#FFFFFF', 0.55);
+  ctx.fillRect(0, 98, W, 5);
+  ctx.fillRect(0, H - 99, W, 5);
+
+  // Razor-sharp HD typography centered on +Z face (x = W / 2)
+  const cx = W / 2;
+  ctx.save();
+  ctx.translate(cx, H / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 72px "Space Grotesk", "Segoe UI", sans-serif';
+  ctx.fillText('3.7V  LITHIUM-ION', 0, -14);
+  ctx.font = '600 30px "JetBrains Mono", monospace';
+  ctx.fillStyle = mixHex(accent10, '#FFFFFF', 0.58);
+  ctx.fillText('RECHARGEABLE CELL · 3000 mAh', 0, 46);
+  ctx.restore();
+
+  // Sharp vector polarity badges (+) and (-)
+  ctx.strokeStyle = mixHex(accent10, '#FFFFFF', 0.48);
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.arc(cx, 178, 34, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 48px "Space Grotesk", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('+', cx, 180);
+
+  ctx.beginPath();
+  ctx.arc(cx, H - 178, 34, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillText('−', cx, H - 178);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 16;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  return tex;
+}
 
 function createPerforatedTexture() {
   if (typeof document === 'undefined') return null;
   const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 256;
+  canvas.width = 512;
+  canvas.height = 512;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  ctx.fillStyle = '#c8cfd8';
-  ctx.fillRect(0, 0, 256, 256);
+  ctx.fillStyle = '#DCE3EC';
+  ctx.fillRect(0, 0, 512, 512);
 
-  // Subtle horizontal foil weave
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
-  for (let y = 0; y < 256; y += 4) {
-    ctx.fillRect(0, y, 256, 1);
-  }
-
-  // Micro-perforation pores staggered grid
-  const stepX = 16;
-  const stepY = 14;
+  const stepX = 32;
+  const stepY = 28;
   for (let row = 0; row < 20; row++) {
-    const offsetX = row % 2 === 0 ? 0 : stepX / 2;
+    const offX = row % 2 === 0 ? 0 : stepX / 2;
     for (let col = 0; col < 18; col++) {
-      const cx = col * stepX + offsetX;
+      const cx = col * stepX + offX;
       const cy = row * stepY;
       ctx.beginPath();
-      ctx.arc(cx, cy, 3.1, 0, Math.PI * 2);
-      ctx.fillStyle = '#363d47';
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.arc(cx - 0.6, cy - 0.6, 1.3, 0, Math.PI * 2);
-      ctx.fillStyle = '#9099a6';
+      ctx.arc(cx, cy, 7.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#1E293B';
       ctx.fill();
     }
   }
@@ -47,60 +128,39 @@ function createPerforatedTexture() {
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(6, 5);
+  tex.repeat.set(4, 4);
+  tex.anisotropy = 8;
   tex.needsUpdate = true;
   return tex;
 }
 
-function createBrushedMetalTexture() {
+function createCarbonSlurryTexture() {
   if (typeof document === 'undefined') return null;
   const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 128;
+  canvas.width = 512;
+  canvas.height = 512;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  ctx.fillStyle = '#9ca3af';
-  ctx.fillRect(0, 0, 256, 128);
-
-  for (let i = 0; i < 280; i++) {
-    const y = (i * 19) % 128;
-    const alpha = 0.06 + ((i * 7) % 10) * 0.015;
-    ctx.fillStyle = i % 2 === 0 ? `rgba(255,255,255,${alpha})` : `rgba(15,23,42,${alpha})`;
-    ctx.fillRect(0, y, 256, 1);
+  ctx.fillStyle = '#475569';
+  ctx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 6400; i++) {
+    const x = (i * 127) % 512;
+    const y = (i * 229) % 512;
+    const sz = 2 + (i % 3);
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.28)';
+    ctx.fillRect(x, y, sz, sz);
   }
-
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(3, 4);
+  tex.repeat.set(2, 3);
+  tex.anisotropy = 8;
   tex.needsUpdate = true;
   return tex;
 }
 
-function createThickArcGeometry(innerR, outerR, startAngle, endAngle, height, bevel = 0.016) {
-  const shape = new THREE.Shape();
-  const segs = 48;
-
-  shape.absarc(0, 0, outerR, startAngle, endAngle, false);
-  shape.lineTo(Math.cos(endAngle) * innerR, Math.sin(endAngle) * innerR);
-  shape.absarc(0, 0, innerR, endAngle, startAngle, true);
-  shape.closePath();
-
-  const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: height,
-    bevelEnabled: true,
-    bevelThickness: bevel,
-    bevelSize: bevel * 0.75,
-    bevelSegments: 3,
-    curveSegments: segs,
-  });
-  geo.rotateX(-Math.PI / 2);
-  geo.translate(0, -height / 2, 0);
-  return geo;
-}
-
-function createSpiralJellyRollGeometry(turns = 2.75, rStart = 0.11, rEnd = 0.45, thickness = 0.026, height = 1.78) {
+function createSpiralCapGeometry(turns = 2.6, rStart = 0.09, rEnd = 0.38, thickness = 0.024) {
   const steps = Math.floor(turns * 44);
   const outerPts = [];
   const innerPts = [];
@@ -110,7 +170,7 @@ function createSpiralJellyRollGeometry(turns = 2.75, rStart = 0.11, rEnd = 0.45,
     const angle = t * turns * Math.PI * 2;
     const rCenter = rStart + (rEnd - rStart) * t;
     const rOut = rCenter + thickness / 2;
-    const rIn = Math.max(0.06, rCenter - thickness / 2);
+    const rIn = Math.max(0.05, rCenter - thickness / 2);
     outerPts.push(new THREE.Vector2(Math.cos(angle) * rOut, Math.sin(angle) * rOut));
     innerPts.push(new THREE.Vector2(Math.cos(angle) * rIn, Math.sin(angle) * rIn));
   }
@@ -125,323 +185,417 @@ function createSpiralJellyRollGeometry(turns = 2.75, rStart = 0.11, rEnd = 0.45,
   }
   shape.closePath();
 
-  const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: height,
-    bevelEnabled: true,
-    bevelThickness: 0.008,
-    bevelSize: 0.005,
-    bevelSegments: 2,
-    curveSegments: 16,
-  });
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.035, bevelEnabled: false, curveSegments: 14 });
   geo.rotateX(-Math.PI / 2);
-  geo.translate(0, -height / 2, 0);
   return geo;
 }
 
-function createPerforatedGasketGeometry() {
+function createSlottedRingGeometry() {
   const shape = new THREE.Shape();
-  shape.absarc(0, 0, 0.64, 0, Math.PI * 2, false);
+  shape.absarc(0, 0, 0.54, 0, Math.PI * 2, false);
+  const inner = new THREE.Path();
+  inner.absarc(0, 0, 0.24, 0, Math.PI * 2, true);
+  shape.holes.push(inner);
 
-  const centerHole = new THREE.Path();
-  centerHole.absarc(0, 0, 0.22, 0, Math.PI * 2, true);
-  shape.holes.push(centerHole);
-
-  const ventCount = 8;
-  for (let i = 0; i < ventCount; i++) {
-    const a = (i / ventCount) * Math.PI * 2;
-    const hole = new THREE.Path();
-    hole.absarc(Math.cos(a) * 0.43, Math.sin(a) * 0.43, 0.065, 0, Math.PI * 2, true);
-    shape.holes.push(hole);
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const vent = new THREE.Path();
+    vent.absarc(Math.cos(a) * 0.39, Math.sin(a) * 0.39, 0.052, 0, Math.PI * 2, true);
+    shape.holes.push(vent);
   }
 
   const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: 0.045,
+    depth: 0.036,
     bevelEnabled: true,
-    bevelThickness: 0.008,
-    bevelSize: 0.006,
+    bevelThickness: 0.007,
+    bevelSize: 0.005,
     bevelSegments: 2,
-    curveSegments: 32,
+    curveSegments: 36,
   });
   geo.rotateX(-Math.PI / 2);
-  geo.translate(0, -0.0225, 0);
+  geo.translate(0, -0.018, 0);
   return geo;
 }
 
 function createTerminalCapGeometry() {
   const pts = [
     new THREE.Vector2(0.0, 0.0),
-    new THREE.Vector2(0.56, 0.0),
-    new THREE.Vector2(0.58, 0.03),
-    new THREE.Vector2(0.46, 0.055),
-    new THREE.Vector2(0.42, 0.115),
-    new THREE.Vector2(0.28, 0.135),
-    new THREE.Vector2(0.26, 0.21),
-    new THREE.Vector2(0.22, 0.23),
-    new THREE.Vector2(0.0, 0.23),
+    new THREE.Vector2(0.52, 0.0),
+    new THREE.Vector2(0.54, 0.025),
+    new THREE.Vector2(0.42, 0.045),
+    new THREE.Vector2(0.38, 0.095),
+    new THREE.Vector2(0.25, 0.115),
+    new THREE.Vector2(0.23, 0.19),
+    new THREE.Vector2(0.19, 0.21),
+    new THREE.Vector2(0.0, 0.21),
   ];
-  return new THREE.LatheGeometry(pts, 48);
+  return new THREE.LatheGeometry(pts, 96);
 }
 
 function createBaseCupGeometry() {
   const pts = [
     new THREE.Vector2(0.0, 0.0),
-    new THREE.Vector2(0.66, 0.0),
-    new THREE.Vector2(0.73, 0.04),
-    new THREE.Vector2(0.73, 0.14),
-    new THREE.Vector2(0.65, 0.14),
-    new THREE.Vector2(0.64, 0.05),
-    new THREE.Vector2(0.0, 0.05),
+    new THREE.Vector2(0.54, 0.0),
+    new THREE.Vector2(0.608, 0.038),
+    new THREE.Vector2(0.608, 0.11),
+    new THREE.Vector2(0.56, 0.11),
+    new THREE.Vector2(0.55, 0.045),
+    new THREE.Vector2(0.0, 0.045),
   ];
-  return new THREE.LatheGeometry(pts, 48);
+  return new THREE.LatheGeometry(pts, 96);
 }
 
-function CellAssembly({ exploded }) {
+function CellAssembly({ mode, swatches }) {
   const rootRef = useRef(null);
-  const progressRef = useRef(0);
-  const casingRef = useRef(null);
-  const cathodeRef = useRef(null);
-  const copperRef = useRef(null);
-  const spiralRef = useRef(null);
-  const gasketRef = useRef(null);
-  const crimpRingRef = useRef(null);
+  const openAmt = useRef(mode === 'closed' ? 0 : 1);
+  const flowAmt = useRef(mode === 'flow' ? 1 : 0);
+
+  const sleeveRef = useRef(null);
+  const sleeveMatRef = useRef(null);
+  const leftShellRef = useRef(null);
+  const rightShellRef = useRef(null);
+  const spiralGroupRef = useRef(null);
+  const flowPlatesRef = useRef(null);
+  const leftPlateRef = useRef(null);
+  const rightPlateRef = useRef(null);
+  const membraneRef = useRef(null);
+  const ringRef = useRef(null);
   const capRef = useRef(null);
   const baseRef = useRef(null);
-  const tabRef = useRef(null);
   const ionRefs = useRef([]);
 
-  const textures = useMemo(() => {
-    const perforated = createPerforatedTexture();
-    const brushed = createBrushedMetalTexture();
-    return { perforated, brushed };
-  }, []);
+  const sw0 = swatches?.[0] || '#000000';
+  const sw1 = swatches?.[1] || '#1C0F29';
+  const sw2 = swatches?.[2] || '#E57E38';
 
-  const geometries = useMemo(() => {
-    // Open 110-deg front cutaway sector centered toward +Z viewer (after rotateX(-PI/2), +Z maps to -PI/2)
-    const outerCutaway = createThickArcGeometry(0.64, 0.74, -0.18 * Math.PI, 1.2 * Math.PI, 2.02, 0.018);
-    const cathodeCutaway = createThickArcGeometry(0.56, 0.615, -0.24 * Math.PI, 1.24 * Math.PI, 1.9, 0.01);
-    const copperCutaway = createThickArcGeometry(0.49, 0.535, -0.3 * Math.PI, 1.28 * Math.PI, 1.84, 0.008);
-    const spiral = createSpiralJellyRollGeometry(2.75, 0.11, 0.44, 0.026, 1.78);
-    const gasket = createPerforatedGasketGeometry();
-    const cap = createTerminalCapGeometry();
-    const base = createBaseCupGeometry();
-    return { outerCutaway, cathodeCutaway, copperCutaway, spiral, gasket, cap, base };
-  }, []);
+  const wrapTex = useMemo(() => createBatteryWrapTexture([sw0, sw1, sw2]), [sw0, sw1, sw2]);
+  const sharedTextures = useMemo(
+    () => ({
+      perforated: createPerforatedTexture(),
+      carbon: createCarbonSlurryTexture(),
+    }),
+    []
+  );
+
+  const geometries = useMemo(
+    () => ({
+      spiralCap: createSpiralCapGeometry(),
+      slottedRing: createSlottedRingGeometry(),
+      cap: createTerminalCapGeometry(),
+      base: createBaseCupGeometry(),
+    }),
+    []
+  );
+
+  useEffect(() => {
+    if (sleeveMatRef.current) {
+      sleeveMatRef.current.needsUpdate = true;
+    }
+    return () => {
+      wrapTex?.dispose();
+    };
+  }, [wrapTex]);
 
   useEffect(() => {
     return () => {
-      textures.perforated?.dispose();
-      textures.brushed?.dispose();
+      sharedTextures.perforated?.dispose();
+      sharedTextures.carbon?.dispose();
       Object.values(geometries).forEach((g) => g.dispose());
     };
-  }, [textures, geometries]);
+  }, [sharedTextures, geometries]);
 
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
-    const target = exploded ? 1 : 0;
-    progressRef.current += (target - progressRef.current) * Math.min(1, delta * 4.2);
-    const p = progressRef.current;
+    const targetOpen = mode === 'closed' ? 0 : 1;
+    const targetFlow = mode === 'flow' ? 1 : 0;
+
+    openAmt.current += (targetOpen - openAmt.current) * Math.min(1, delta * 4.2);
+    flowAmt.current += (targetFlow - flowAmt.current) * Math.min(1, delta * 4.2);
+
+    const o = openAmt.current;
+    const f = flowAmt.current;
 
     if (rootRef.current) {
+      const closedYaw = Math.sin(t * 0.42) * 0.32 + state.pointer.x * 0.24;
+      const openYaw = Math.sin(t * 0.36) * 0.14 + state.pointer.x * 0.22;
+      const targetYaw = THREE.MathUtils.lerp(closedYaw, openYaw, o);
       rootRef.current.rotation.y = THREE.MathUtils.lerp(
         rootRef.current.rotation.y,
-        -0.28 + Math.sin(t * 0.5) * 0.32 + state.pointer.x * 0.25,
-        Math.min(1, delta * 3.5)
+        targetYaw,
+        Math.min(1, delta * 5)
       );
       rootRef.current.rotation.x = THREE.MathUtils.lerp(
         rootRef.current.rotation.x,
-        0.16 + state.pointer.y * 0.12,
-        Math.min(1, delta * 3)
-      );
-      rootRef.current.rotation.z = THREE.MathUtils.lerp(
-        rootRef.current.rotation.z,
-        -0.07 - state.pointer.x * 0.09,
-        Math.min(1, delta * 3)
+        0.15 + state.pointer.y * 0.08,
+        Math.min(1, delta * 4)
       );
     }
 
-    // Mechanical Y-axis + subtle radial X separation (CAD exploded view)
-    if (casingRef.current) {
-      casingRef.current.position.set(-p * 0.38, -p * 0.05, 0);
-    }
-    if (cathodeRef.current) {
-      cathodeRef.current.position.set(-p * 0.16, p * 0.06, 0);
-    }
-    if (copperRef.current) {
-      copperRef.current.position.set(p * 0.24, p * 0.14, 0);
-    }
-    if (spiralRef.current) {
-      spiralRef.current.position.set(p * 0.04, p * 0.1, 0);
-    }
-    if (tabRef.current) {
-      tabRef.current.position.set(p * 0.04, 0.94 + p * 0.18, 0);
-    }
-    if (gasketRef.current) {
-      gasketRef.current.position.set(0, 1.04 + p * 0.28, 0);
-    }
-    if (crimpRingRef.current) {
-      crimpRingRef.current.position.set(0, 1.11 + p * 0.43, 0);
-    }
-    if (capRef.current) {
-      capRef.current.position.set(0, 1.14 + p * 0.58, 0);
-    }
-    if (baseRef.current) {
-      baseRef.current.position.set(-p * 0.1, -1.12 - p * 0.36, 0);
+    // 00:02 Video effect: colored 3.7V sleeve lifts straight up and fades out
+    if (sleeveRef.current && sleeveMatRef.current) {
+      sleeveRef.current.position.y = o * 1.75;
+      sleeveMatRef.current.opacity = Math.max(0, 1 - o * 1.45);
+      sleeveRef.current.visible = sleeveMatRef.current.opacity > 0.02;
     }
 
-    ORBIT_IONS.forEach((idx) => {
-      const ion = ionRefs.current[idx];
-      if (!ion) return;
-      const angle = t * (0.7 + (idx % 3) * 0.15) + (idx * Math.PI * 2) / ORBIT_IONS.length;
-      const radius = 0.88 + p * 0.36 + Math.sin(t * 1.5 + idx) * 0.04;
-      const yPos = (idx - 2.5) * 0.32 + Math.cos(t * 1.6 + idx) * 0.08;
-      ion.position.set(Math.cos(angle) * radius, yPos, Math.sin(angle) * radius);
+    // Top positive cap + slotted insulator float cleanly upward
+    if (capRef.current) capRef.current.position.y = 1.03 + o * 0.44 + f * 0.1;
+    if (ringRef.current) ringRef.current.position.y = 1.0 + o * 0.26 + f * 0.06;
+    if (baseRef.current) baseRef.current.position.y = -1.07 - o * 0.26 - f * 0.08;
+
+    // Steel outer split shell halves part wider in flow mode
+    if (leftShellRef.current) {
+      leftShellRef.current.position.set(-o * (0.48 + f * 0.56), 0, 0);
+      leftShellRef.current.rotation.y = -o * 0.28;
+    }
+    if (rightShellRef.current) {
+      rightShellRef.current.position.set(o * (0.48 + f * 0.56), 0, 0);
+      rightShellRef.current.rotation.y = o * 0.28;
+    }
+
+    // Center spiral roll visible in Inside Cutaway; smoothly morphs out into flat Macro Plate Membrane in Ion Flow mode
+    if (spiralGroupRef.current) {
+      const spiralScale = Math.max(0.001, 1 - f);
+      spiralGroupRef.current.scale.set(spiralScale, 1, spiralScale);
+      spiralGroupRef.current.visible = f < 0.92;
+    }
+
+    if (flowPlatesRef.current) {
+      flowPlatesRef.current.visible = f > 0.06;
+      flowPlatesRef.current.scale.setScalar(THREE.MathUtils.clamp(0.4 + f * 0.6, 0, 1));
+    }
+    if (leftPlateRef.current) leftPlateRef.current.position.x = -0.68 * f;
+    if (rightPlateRef.current) rightPlateRef.current.position.x = 0.68 * f;
+    if (membraneRef.current) membraneRef.current.scale.set(1, 0.8 + f * 0.2, 0.8 + f * 0.2);
+
+    // 00:05 Video effect: Amber + Blue glowing spheres streaming through perforated separator
+    const ionVisibility = THREE.MathUtils.clamp(Math.max((o - 0.35) * 0.75, f), 0, 1);
+    FLOW_IONS.forEach((ion, idx) => {
+      const mesh = ionRefs.current[idx];
+      if (!mesh) return;
+      const span = 0.38 + f * 0.24;
+      const xMove = Math.sin(t * 2.2 + ion.phase) * span;
+      mesh.position.set(xMove, ion.y, ion.z);
+      mesh.scale.setScalar(ionVisibility * (0.75 + f * 0.35));
     });
   });
 
   return (
     <group position={[0, -0.02, 0]} scale={0.86}>
-      <Float speed={1.35} rotationIntensity={0.05} floatIntensity={0.14}>
-        <group ref={rootRef} rotation={[0.16, -0.28, -0.07]}>
-          {/* Thick Extruded Brushed Stainless Steel Outer Shell */}
-          <mesh ref={casingRef} geometry={geometries.outerCutaway}>
+      <Float speed={1.25} rotationIntensity={0.04} floatIntensity={0.08}>
+        <group ref={rootRef} rotation={[0.15, 0, 0]}>
+          {/* Outer Metallic Theme-Matched 3.7V LITHIUM-ION Wrap Sleeve (96 segs ultra-smooth) */}
+          <mesh ref={sleeveRef} rotation={[0, Math.PI, 0]}>
+            <cylinderGeometry args={[0.602, 0.602, 2.02, 96, 1, true]} />
             <meshPhysicalMaterial
-              color="#9CA3AF"
-              metalness={0.94}
-              roughness={0.22}
-              roughnessMap={textures.brushed}
-              bumpMap={textures.brushed}
-              bumpScale={0.008}
-              clearcoat={0.65}
-              clearcoatRoughness={0.14}
+              ref={sleeveMatRef}
+              map={wrapTex}
+              metalness={0.38}
+              roughness={0.38}
+              clearcoat={0.28}
+              clearcoatRoughness={0.25}
+              transparent
+              side={THREE.DoubleSide}
             />
           </mesh>
 
-          {/* Dark Graphite / Carbon Cathode Slurry Layer */}
-          <mesh ref={cathodeRef} geometry={geometries.cathodeCutaway}>
-            <meshStandardMaterial
-              color="#1E2028"
-              metalness={0.32}
-              roughness={0.68}
-              bumpMap={textures.brushed}
-              bumpScale={0.006}
-            />
-          </mesh>
-
-          {/* Burnished Copper Collector Sheet */}
-          <mesh ref={copperRef} geometry={geometries.copperCutaway}>
-            <meshPhysicalMaterial
-              color="#D97A3E"
-              metalness={0.93}
-              roughness={0.2}
-              roughnessMap={textures.brushed}
-              clearcoat={0.55}
-              clearcoatRoughness={0.16}
-            />
-          </mesh>
-
-          {/* Central Multi-Turn Perforated Spiral Jelly Roll */}
-          <mesh ref={spiralRef} geometry={geometries.spiral}>
-            <meshPhysicalMaterial
-              color="#E2E8F0"
-              metalness={0.58}
-              roughness={0.32}
-              bumpMap={textures.perforated}
-              bumpScale={0.018}
-              roughnessMap={textures.perforated}
-              clearcoat={0.3}
-            />
-          </mesh>
-
-          {/* Center Mandrel Pin + Copper Anode Collector Tab */}
-          <group ref={tabRef} position={[0, 0.94, 0]}>
-            <mesh position={[0, -0.42, 0]}>
-              <cylinderGeometry args={[0.055, 0.055, 1.05, 24]} />
-              <meshPhysicalMaterial color="#CBD5E1" metalness={0.96} roughness={0.15} />
+          {/* Left-Back Brushed Stainless Shell + Copper Collector Lining (keeps +Z spiral open to viewer) */}
+          <group ref={leftShellRef}>
+            <mesh>
+              <cylinderGeometry args={[0.57, 0.57, 1.98, 48, 1, true, Math.PI * 1.15, Math.PI * 0.7]} />
+              <meshStandardMaterial color="#94A3B8" metalness={0.68} roughness={0.32} side={THREE.DoubleSide} />
             </mesh>
-            <mesh position={[0.08, 0.08, 0]} rotation={[0, 0, -0.22]}>
-              <boxGeometry args={[0.14, 0.22, 0.025]} />
-              <meshPhysicalMaterial color="#E57E38" metalness={0.94} roughness={0.18} />
+            <mesh>
+              <cylinderGeometry args={[0.545, 0.545, 1.88, 44, 1, true, Math.PI * 1.18, Math.PI * 0.64]} />
+              <meshStandardMaterial color="#C87544" metalness={0.6} roughness={0.38} side={THREE.DoubleSide} />
+            </mesh>
+            <mesh position={[-0.48, 0.96, 0]}>
+              <boxGeometry args={[0.04, 0.22, 0.12]} />
+              <meshStandardMaterial color="#D97A3E" metalness={0.62} roughness={0.35} />
             </mesh>
           </group>
 
-          {/* Perforated PTFE Insulator Gasket Washer */}
-          <mesh ref={gasketRef} geometry={geometries.gasket} position={[0, 1.04, 0]}>
-            <meshPhysicalMaterial
-              color="#E5E7EB"
-              metalness={0.12}
-              roughness={0.36}
-              clearcoat={0.25}
-            />
-          </mesh>
+          {/* Right-Back Brushed Stainless Shell + Carbon Cathode Lining */}
+          <group ref={rightShellRef}>
+            <mesh>
+              <cylinderGeometry args={[0.57, 0.57, 1.98, 48, 1, true, Math.PI * 0.15, Math.PI * 0.7]} />
+              <meshStandardMaterial color="#94A3B8" metalness={0.68} roughness={0.32} side={THREE.DoubleSide} />
+            </mesh>
+            <mesh>
+              <cylinderGeometry args={[0.545, 0.545, 1.88, 44, 1, true, Math.PI * 0.18, Math.PI * 0.64]} />
+              <meshStandardMaterial
+                color="#272D38"
+                bumpMap={sharedTextures.carbon}
+                bumpScale={0.015}
+                metalness={0.18}
+                roughness={0.76}
+                side={THREE.DoubleSide}
+              />
+            </mesh>
+            <mesh position={[0.48, 0.96, 0]}>
+              <boxGeometry args={[0.04, 0.22, 0.12]} />
+              <meshStandardMaterial color="#CBD5E1" metalness={0.72} roughness={0.3} />
+            </mesh>
+          </group>
 
-          {/* Crimp Seal Retaining Ring */}
-          <mesh ref={crimpRingRef} position={[0, 1.11, 0]} rotation={[Math.PI / 2, 0, 0]}>
-            <torusGeometry args={[0.64, 0.036, 16, 48]} />
-            <meshPhysicalMaterial color="#E57E38" metalness={0.65} roughness={0.24} clearcoat={0.6} />
-          </mesh>
+          {/* Center Perforated Polyolefin Spiral Core (00:03 - 00:04 look) */}
+          <group ref={spiralGroupRef}>
+            <mesh>
+              <cylinderGeometry args={[0.39, 0.39, 1.84, 64]} />
+              <meshStandardMaterial
+                color="#D5DCE6"
+                map={sharedTextures.perforated}
+                bumpMap={sharedTextures.perforated}
+                bumpScale={0.014}
+                metalness={0.1}
+                roughness={0.55}
+              />
+            </mesh>
+            <mesh geometry={geometries.spiralCap} position={[0, 0.91, 0]}>
+              <meshStandardMaterial color="#94A3B8" metalness={0.35} roughness={0.45} />
+            </mesh>
+            <mesh position={[0, 0.08, 0]}>
+              <cylinderGeometry args={[0.05, 0.05, 1.9, 20]} />
+              <meshStandardMaterial color="#CBD5E1" metalness={0.68} roughness={0.32} />
+            </mesh>
+          </group>
 
-          {/* Precision Machined Chrome Positive Terminal Cap */}
-          <mesh ref={capRef} geometry={geometries.cap} position={[0, 1.14, 0]}>
-            <meshPhysicalMaterial
-              color="#F8FAFC"
-              metalness={0.98}
-              roughness={0.09}
-              clearcoat={1}
-              clearcoatRoughness={0.05}
-            />
-          </mesh>
+          {/* Macro Flat Electrode Sheets + Perforated Separator Membrane (00:05 - 00:07 Ion Flow Mode) */}
+          <group ref={flowPlatesRef} visible={false}>
+            {/* Left Plate: Rough Carbon Coated Copper Anode */}
+            <group ref={leftPlateRef}>
+              <mesh position={[-0.025, 0, 0]}>
+                <boxGeometry args={[0.025, 1.66, 1.1]} />
+                <meshStandardMaterial color="#C87544" metalness={0.62} roughness={0.36} />
+              </mesh>
+              <mesh position={[0.015, 0, 0]}>
+                <boxGeometry args={[0.05, 1.56, 1.0]} />
+                <meshStandardMaterial
+                  color="#1E232B"
+                  bumpMap={sharedTextures.carbon}
+                  bumpScale={0.028}
+                  roughness={0.82}
+                  metalness={0.14}
+                />
+              </mesh>
+              <mesh position={[-0.02, 0.94, 0]}>
+                <boxGeometry args={[0.024, 0.24, 0.16]} />
+                <meshStandardMaterial color="#D97A3E" metalness={0.65} roughness={0.32} />
+              </mesh>
+            </group>
 
-          {/* Brushed Stainless Negative Base Cup */}
-          <mesh ref={baseRef} geometry={geometries.base} position={[0, -1.12, 0]}>
-            <meshPhysicalMaterial
-              color="#94A3B8"
-              metalness={0.95}
-              roughness={0.16}
-              roughnessMap={textures.brushed}
-              clearcoat={0.75}
-            />
-          </mesh>
+            {/* Center: Translucent Micro-Perforated Separator Sheet */}
+            <mesh ref={membraneRef}>
+              <boxGeometry args={[0.022, 1.72, 1.16]} />
+              <meshStandardMaterial
+                color="#E2E8F0"
+                map={sharedTextures.perforated}
+                bumpMap={sharedTextures.perforated}
+                bumpScale={0.018}
+                transparent
+                opacity={0.78}
+                roughness={0.42}
+                metalness={0.08}
+              />
+            </mesh>
 
-          {/* Subtle Precision Lithium Micro-Ions */}
-          {ORBIT_IONS.map((idx) => (
+            {/* Right Plate: Rough Carbon Coated Aluminium Cathode */}
+            <group ref={rightPlateRef}>
+              <mesh position={[0.025, 0, 0]}>
+                <boxGeometry args={[0.025, 1.66, 1.1]} />
+                <meshStandardMaterial color="#CBD5E1" metalness={0.75} roughness={0.28} />
+              </mesh>
+              <mesh position={[-0.015, 0, 0]}>
+                <boxGeometry args={[0.05, 1.56, 1.0]} />
+                <meshStandardMaterial
+                  color="#262C36"
+                  bumpMap={sharedTextures.carbon}
+                  bumpScale={0.028}
+                  roughness={0.8}
+                  metalness={0.18}
+                />
+              </mesh>
+              <mesh position={[0.02, 0.94, 0]}>
+                <boxGeometry args={[0.024, 0.24, 0.16]} />
+                <meshStandardMaterial color="#E2E8F0" metalness={0.75} roughness={0.28} />
+              </mesh>
+            </group>
+          </group>
+
+          {/* 20 Glowing Theme-Synced & Cool-Blue Shuttling Ions */}
+          {FLOW_IONS.map((ion, idx) => (
             <mesh
-              key={idx}
+              key={ion.id}
               ref={(el) => {
                 ionRefs.current[idx] = el;
               }}
+              scale={0}
             >
-              <sphereGeometry args={[0.024, 12, 12]} />
+              <sphereGeometry args={[0.044, 16, 16]} />
               <meshStandardMaterial
-                color={idx % 2 === 0 ? '#E57E38' : '#A78BFA'}
-                emissive={idx % 2 === 0 ? '#E57E38' : '#8B5CF6'}
-                emissiveIntensity={1.1}
+                color={ion.isAmber ? sw2 : '#60A5FA'}
+                emissive={ion.isAmber ? sw2 : '#3B82F6'}
+                emissiveIntensity={1.35}
+                roughness={0.2}
               />
             </mesh>
           ))}
+
+          {/* Slotted Top Gasket Ring */}
+          <mesh ref={ringRef} geometry={geometries.slottedRing} position={[0, 1.03, 0]}>
+            <meshStandardMaterial color="#334155" metalness={0.42} roughness={0.44} />
+          </mesh>
+
+          {/* Machined Brushed Steel Positive Terminal Cap */}
+          <mesh ref={capRef} geometry={geometries.cap} position={[0, 1.05, 0]}>
+            <meshPhysicalMaterial
+              color="#94A3B8"
+              metalness={0.86}
+              roughness={0.22}
+              clearcoat={0.4}
+              clearcoatRoughness={0.18}
+            />
+          </mesh>
+
+          {/* Machined Stainless Negative Base Cup */}
+          <mesh ref={baseRef} geometry={geometries.base} position={[0, -1.07, 0]}>
+            <meshPhysicalMaterial
+              color="#94A3B8"
+              metalness={0.84}
+              roughness={0.26}
+              clearcoat={0.35}
+            />
+          </mesh>
         </group>
       </Float>
 
       <ContactShadows
-        position={[0, -1.62, 0]}
-        opacity={0.48}
-        scale={5.0}
-        blur={2.4}
-        far={3.0}
-        color="#020617"
+        position={[0, -1.55, 0]}
+        opacity={0.24}
+        scale={4.8}
+        blur={3.0}
+        far={2.8}
+        color="#0f172a"
       />
     </group>
   );
 }
 
-export default function BatteryCell3D({ exploded = false }) {
+export default function BatteryCell3D({ mode = 'closed', isOpen, exploded = false }) {
+  const { activeTheme } = useApp();
+  const swatches = activeTheme?.swatches || ['#000000', '#1C0F29', '#E57E38'];
+  const accentColor = swatches[2] || '#E57E38';
+  const resolvedMode =
+    mode !== 'closed' ? mode : isOpen || exploded ? 'inside' : 'closed';
+
   return (
     <ViewportCanvas
-      camera={{ position: [0.32, 0.88, 5.2], fov: 37 }}
+      camera={{ position: [0.22, 0.72, 5.25], fov: 36 }}
       fallbackLabel="Loading 3D battery view..."
       eager={true}
     >
-      <StudioLighting3D sparkleCount={16} sparkleColor="#E57E38" sparkleScale={[4.0, 3.4, 4.0]} />
-      <CellAssembly exploded={exploded} />
+      <StudioLighting3D sparkleCount={8} sparkleColor={accentColor} sparkleScale={[3.6, 3.0, 3.6]} />
+      <CellAssembly mode={resolvedMode} swatches={swatches} />
       <OrbitControls enableZoom={false} enablePan={false} />
     </ViewportCanvas>
   );

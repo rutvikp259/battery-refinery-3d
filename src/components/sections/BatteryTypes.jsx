@@ -5,16 +5,16 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 
 import SectionWrapper from '../layout/SectionWrapper';
 import SectionTitle from '../ui/SectionTitle';
 import BatteryTypes3D from '../three/BatteryTypes3D';
+import GlassStageFrame from '../ui/GlassStageFrame';
 import { chapters } from '../../data/chapters';
 import { batteryTypes } from '../../data/batteryTypes';
-import { useApp } from '../../hooks/useApp';
 
 const chapter = chapters[1];
 const byApplication = batteryTypes?.byApplication || [];
 const byChemistry = batteryTypes?.byChemistry || [];
 
 const COBALT_CHART_DATA = [
-  { name: 'Mobile (LCO)', cobalt: 30, fill: '#0B3048' },
+  { name: 'Mobile (LCO)', cobalt: 30, fill: 'var(--accent)' },
   { name: 'Laptop', cobalt: 20, fill: '#3B82F6' },
   { name: '2-Wheeler', cobalt: 10, fill: '#64748B' },
   { name: '4W EV (NMC)', cobalt: 2.5, fill: '#22C55E' },
@@ -29,10 +29,6 @@ const STRUCTURAL_NOTES = {
 };
 
 export default function BatteryTypes() {
-  const { activeTheme } = useApp();
-  const isDark = activeTheme?.isDark;
-  const chartTickColor = isDark ? '#B0E0E6' : '#476351';
-  const chartAxisColor = isDark ? '#2D426B' : '#D8D1BE';
   const [selectedId, setSelectedId] = useState('mobile');
   const [autoCycle, setAutoCycle] = useState(false);
 
@@ -101,12 +97,12 @@ export default function BatteryTypes() {
 
       {/* 3D Form Factor Viewer + Cobalt % Comparison */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8 items-stretch">
-        <div className="lg:col-span-7 deep-card ambient-stage-glow overflow-hidden flex flex-col justify-between">
+        <GlassStageFrame className="lg:col-span-7 stage-glass overflow-hidden flex flex-col justify-between">
           <div className="relative z-10 h-[290px] sm:h-[340px]">
             <BatteryTypes3D activeId={selectedId} />
           </div>
 
-          <div className="relative z-10 px-5 py-3.5 border-t border-[var(--border-deep)]">
+          <div className="relative z-10 px-5 py-3.5 border-t border-[var(--border-line)]">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeCell?.id}
@@ -116,8 +112,8 @@ export default function BatteryTypes() {
                 transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                 className="flex flex-wrap items-center justify-between gap-2"
               >
-                <div className="text-xs sm:text-sm text-[var(--text-on-deep)] font-semibold">
-                  {activeCell?.cellType} · <span className="text-[var(--text-on-deep-muted)] font-normal">{STRUCTURAL_NOTES[activeCell?.id]}</span>
+                <div className="text-xs sm:text-sm text-[var(--text-main)] font-semibold">
+                  {activeCell?.cellType} · <span className="text-[var(--text-muted)] font-normal">{STRUCTURAL_NOTES[activeCell?.id]}</span>
                 </div>
                 <span className="px-2.5 py-0.5 rounded-full bg-[var(--accent)] text-[var(--accent-text)] font-mono text-xs font-bold shrink-0">
                   {activeCell?.capacity}
@@ -125,7 +121,7 @@ export default function BatteryTypes() {
               </motion.div>
             </AnimatePresence>
           </div>
-        </div>
+        </GlassStageFrame>
 
         {/* Right: Cobalt % Chart */}
         <div className="lg:col-span-5 clean-card p-6 flex flex-col justify-between">
@@ -143,32 +139,29 @@ export default function BatteryTypes() {
               <BarChart data={COBALT_CHART_DATA} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
                 <XAxis
                   dataKey="name"
-                  tick={{ fill: chartTickColor, fontSize: 10 }}
-                  axisLine={{ stroke: chartAxisColor }}
+                  tick={{ fill: 'var(--text-muted)', fontSize: 10 }}
+                  axisLine={{ stroke: 'var(--border-line)' }}
                   tickLine={false}
                 />
                 <YAxis
-                  tick={{ fill: chartTickColor, fontSize: 10 }}
+                  tick={{ fill: 'var(--text-muted)', fontSize: 10 }}
                   axisLine={false}
                   tickLine={false}
                   unit="%"
                 />
                 <Tooltip
-                  cursor={{ fill: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(11,48,72,0.05)' }}
+                  cursor={{ fill: 'color-mix(in srgb, var(--text-main) 6%, transparent)' }}
                   contentStyle={{
-                    backgroundColor: isDark ? '#1A2744' : '#FFFFFF',
-                    border: `1px solid ${chartAxisColor}`,
+                    backgroundColor: 'var(--bg-card)',
+                    border: '1px solid var(--border-line)',
                     borderRadius: '12px',
                     fontSize: '12px',
-                    color: isDark ? '#F1F5F9' : '#143320',
+                    color: 'var(--text-main)',
                   }}
                 />
                 <Bar dataKey="cobalt" radius={[6, 6, 0, 0]}>
-                  {COBALT_CHART_DATA.map((entry, idx) => (
-                    <Cell
-                      key={entry.name}
-                      fill={idx === 0 && isDark ? '#FFDA03' : entry.fill}
-                    />
+                  {COBALT_CHART_DATA.map((entry) => (
+                    <Cell key={entry.name} fill={entry.fill} />
                   ))}
                 </Bar>
               </BarChart>

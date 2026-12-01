@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import Lenis from 'lenis';
 import { AppProvider } from './context/AppContext';
 import Header from './components/layout/Header';
@@ -8,6 +8,7 @@ import CommandPalette from './components/layout/CommandPalette';
 import Footer from './components/layout/Footer';
 import AudioPlayer from './components/layout/AudioPlayer';
 import SectionBoundary from './components/layout/SectionBoundary';
+import NotFoundPage from './components/ui/NotFoundPage';
 
 import Hero from './components/sections/Hero';
 import IntroLabs from './components/sections/IntroLabs';
@@ -33,6 +34,17 @@ function SectionFallback() {
 }
 
 export default function App() {
+  const [routePath, setRoutePath] = useState(() =>
+    typeof window !== 'undefined' ? window.location.pathname : '/'
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const onPopState = () => setRoutePath(window.location.pathname);
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
@@ -71,6 +83,32 @@ export default function App() {
     return () => window.removeEventListener('pointermove', onPointerMove);
   }, []);
 
+  const isNotFound = routePath !== '/' && routePath !== '/index.html';
+
+  useEffect(() => {
+    if (isNotFound && typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [isNotFound]);
+
+  const navigateHome = () => {
+    if (typeof window !== 'undefined') {
+      window.history.pushState({}, '', '/');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    setRoutePath('/');
+  };
+
+  const navigateChapter = (sectionId) => {
+    if (typeof window !== 'undefined') {
+      window.history.pushState({}, '', '/');
+    }
+    setRoutePath('/');
+    setTimeout(() => {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+    }, 80);
+  };
+
   return (
     <AppProvider>
       <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-main)] transition-colors duration-300">
@@ -82,29 +120,35 @@ export default function App() {
         </a>
 
         <Header />
-        <ChapterNav />
+        {!isNotFound && <ChapterNav />}
 
         <main id="main-content">
-          <SectionBoundary name="Hero"><Hero /></SectionBoundary>
-          <FluidMarquee />
-          <SectionBoundary name="IntroLabs"><IntroLabs /></SectionBoundary>
-          <SectionBoundary name="BatteryTypes"><BatteryTypes /></SectionBoundary>
+          {isNotFound ? (
+            <NotFoundPage onGoHome={navigateHome} onExplore={navigateChapter} />
+          ) : (
+            <>
+              <SectionBoundary name="Hero"><Hero /></SectionBoundary>
+              <FluidMarquee />
+              <SectionBoundary name="IntroLabs"><IntroLabs /></SectionBoundary>
+              <SectionBoundary name="BatteryTypes"><BatteryTypes /></SectionBoundary>
 
-          <Suspense fallback={<SectionFallback />}>
-            <SectionBoundary name="BatteryAnatomy"><BatteryAnatomy /></SectionBoundary>
-            <SectionBoundary name="Degradation"><Degradation /></SectionBoundary>
-            <SectionBoundary name="RecyclingProcess"><RecyclingProcess /></SectionBoundary>
-            <SectionBoundary name="ChemicalExtraction"><ChemicalExtraction /></SectionBoundary>
-            <SectionBoundary name="MaterialRecovery"><MaterialRecovery /></SectionBoundary>
-            <SectionBoundary name="SecondLife"><SecondLife /></SectionBoundary>
-            <SectionBoundary name="EnergyProducts"><EnergyProducts /></SectionBoundary>
-            <SectionBoundary name="SmartAutomation"><SmartAutomation /></SectionBoundary>
-            <SectionBoundary name="FutureScale"><FutureScale /></SectionBoundary>
-          </Suspense>
+              <Suspense fallback={<SectionFallback />}>
+                <SectionBoundary name="BatteryAnatomy"><BatteryAnatomy /></SectionBoundary>
+                <SectionBoundary name="Degradation"><Degradation /></SectionBoundary>
+                <SectionBoundary name="RecyclingProcess"><RecyclingProcess /></SectionBoundary>
+                <SectionBoundary name="ChemicalExtraction"><ChemicalExtraction /></SectionBoundary>
+                <SectionBoundary name="MaterialRecovery"><MaterialRecovery /></SectionBoundary>
+                <SectionBoundary name="SecondLife"><SecondLife /></SectionBoundary>
+                <SectionBoundary name="EnergyProducts"><EnergyProducts /></SectionBoundary>
+                <SectionBoundary name="SmartAutomation"><SmartAutomation /></SectionBoundary>
+                <SectionBoundary name="FutureScale"><FutureScale /></SectionBoundary>
+              </Suspense>
+            </>
+          )}
         </main>
 
         <Footer />
-        <AudioPlayer />
+        {!isNotFound && <AudioPlayer />}
         <CommandPalette />
       </div>
     </AppProvider>

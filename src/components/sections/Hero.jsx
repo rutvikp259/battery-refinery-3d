@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { ArrowDown, Layers } from 'lucide-react';
+import { ArrowDown, Layers, Zap } from 'lucide-react';
 import BatteryCell3D from '../three/BatteryCell3D';
 import FluidBackdrop3D from '../three/FluidBackdrop3D';
 
@@ -12,8 +12,11 @@ const HIGHLIGHTS = [
 ];
 
 export default function Hero() {
-  const [exploded, setExploded] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [pinnedMode, setPinnedMode] = useState('closed');
   const heroRef = useRef(null);
+
+  const activeMode = pinnedMode !== 'closed' ? pinnedMode : hovered ? 'inside' : 'closed';
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -30,20 +33,15 @@ export default function Hero() {
     <section
       id="hero"
       ref={heroRef}
-      className="relative bg-[var(--bg-page)] pt-22 sm:pt-28 pb-12 sm:pb-16 overflow-hidden transition-colors duration-300"
+      className="relative bg-[var(--bg-page)] pt-20 sm:pt-28 pb-16 sm:pb-24 overflow-hidden transition-colors duration-300"
     >
       <FluidBackdrop3D />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 xl:pr-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-12 items-center">
           {/* Left: Clean Simple Intro */}
           <div className="lg:col-span-7 space-y-5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-card)]/85 backdrop-blur-md border border-[var(--border-line)] text-xs font-mono font-semibold text-[var(--text-main)] shadow-xs">
-              <span className="w-2 h-2 rounded-full bg-[var(--accent)] animate-pulse" />
-              <span>Interactive 3D · 12-Stage Plant Guide</span>
-            </div>
-
-            <h1 className="text-3xl sm:text-5xl lg:text-[3.6rem] font-bold text-[var(--text-main)] leading-[1.06] tracking-tight">
+            <h1 className="text-3xl sm:text-5xl lg:text-[3.65rem] font-bold text-[var(--text-main)] leading-[1.06] tracking-tight">
               Inside a{' '}
               <span className="text-[var(--accent)]">
                 Battery Recycling
@@ -57,48 +55,93 @@ export default function Hero() {
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <button
+                type="button"
                 onClick={() => scrollTo('intro')}
-                className="tactile-btn inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[var(--bg-deep)] text-[var(--text-on-deep)] font-semibold text-sm hover:opacity-92 cursor-pointer shadow-sm"
+                className="tactile-btn inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[var(--accent)] text-[var(--accent-text)] font-bold text-sm shadow-lg cursor-pointer hover:opacity-95"
               >
                 Start Guided Tour
                 <ArrowDown className="w-4 h-4" />
               </button>
 
               <button
+                type="button"
                 onClick={() => scrollTo('degradation')}
-                className="tactile-btn inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[var(--bg-card)] border border-[var(--border-line)] text-[var(--text-main)] font-semibold text-sm hover:border-[var(--text-muted)] cursor-pointer"
+                className="tactile-btn inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[var(--bg-card)]/75 backdrop-blur-md border border-[var(--border-line)] text-[var(--text-main)] font-semibold text-sm hover:border-[var(--accent)] cursor-pointer"
               >
                 Try Live Ion Simulation
               </button>
             </div>
           </div>
 
-          {/* Right: Clean Frameless 3D Battery Cell */}
+          {/* Right: Open Frameless 3D Battery Floating Directly in Hero Space */}
           <motion.div
             style={{ y: cardFloatY, scale: cardScale }}
             className="lg:col-span-5 will-change-transform"
           >
-            <div className="deep-card ambient-stage-glow overflow-hidden shadow-2xl relative">
-              <button
-                type="button"
-                onClick={() => setExploded((prev) => !prev)}
-                className="tactile-btn absolute top-3.5 right-3.5 z-20 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold shadow-md cursor-pointer"
-              >
-                <Layers className="w-3.5 h-3.5" />
-                {exploded ? 'Close Cell' : 'Open Inside'}
-              </button>
+            <div
+              onPointerEnter={() => setHovered(true)}
+              onPointerLeave={() => setHovered(false)}
+              className="relative flex flex-col items-center"
+            >
+              {/* Soft borderless atmospheric glow behind the open 3D cell */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-4 rounded-full blur-3xl opacity-45"
+                style={{
+                  background:
+                    'radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 68%)',
+                }}
+              />
 
-              <div className="relative h-[340px] sm:h-[400px]">
-                <BatteryCell3D exploded={exploded} />
+              <div className="relative w-full h-[270px] sm:h-[450px]">
+                <BatteryCell3D mode={activeMode} />
+              </div>
+
+              {/* Floating translucent glass dock hovering cleanly below the 3D model */}
+              <div className="glass-pill relative z-20 -mt-3 inline-flex items-center p-1 rounded-full">
+                {[
+                  { id: 'closed', label: 'Outer Cell', Icon: null },
+                  { id: 'inside', label: 'Cutaway', Icon: Layers },
+                  { id: 'flow', label: 'Ion Flow', Icon: Zap },
+                ].map((opt) => {
+                  const active = activeMode === opt.id;
+                  const Icon = opt.Icon;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setPinnedMode(opt.id)}
+                      className="relative px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer transition-colors"
+                      style={{ color: active ? 'var(--accent-text)' : 'var(--text-main)' }}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="heroCellMode"
+                          transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+                          className="absolute inset-0 rounded-full bg-[var(--accent)] shadow-sm"
+                        />
+                      )}
+                      <span className="relative z-10 inline-flex items-center gap-1.5">
+                        {Icon && <Icon className="w-3.5 h-3.5" />}
+                        {opt.label}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </motion.div>
         </div>
 
-        {/* Simple Key Numbers */}
+        {/* Clean Key Numbers with liquid glass accent hairline */}
         <div className="mt-10 sm:mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {HIGHLIGHTS.map((item) => (
-            <div key={item.label} className="clean-card p-5">
+            <div key={item.label} className="clean-card p-5 overflow-hidden">
+              <div
+                aria-hidden="true"
+                className="h-[2px] w-10 rounded-full mb-3 opacity-80"
+                style={{ backgroundColor: 'var(--accent)' }}
+              />
               <div className="text-xs font-medium text-[var(--text-muted)]">{item.label}</div>
               <div className="mt-1 text-2xl sm:text-3xl font-bold text-[var(--text-main)] tabular-nums">
                 {item.value}

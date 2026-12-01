@@ -89,14 +89,19 @@
 
 .ambient-stage-glow {
   position: relative;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #ffffff 22%, transparent),
+    0 24px 64px -18px color-mix(in srgb, var(--accent) 18%, rgba(2, 6, 23, 0.55));
 }
 
 .ambient-stage-glow::before {
   content: '';
   position: absolute;
-  inset: -15%;
+  inset: -12%;
   pointer-events: none;
-  background: radial-gradient(circle at 60% 35%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 55%);
+  background:
+    radial-gradient(circle at 62% 32%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 52%),
+    radial-gradient(circle at 24% 78%, color-mix(in srgb, var(--bg-deep-soft) 28%, transparent), transparent 55%);
   animation: ambientDrift 14s var(--ease-ui) infinite;
 }
 
@@ -159,15 +164,16 @@
 /* Friendly Clean Card Surfaces with 21st.dev cursor spotlight & liquid glass sheen */
 .clean-card {
   position: relative;
-  background-color: color-mix(in srgb, var(--bg-card) 88%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid var(--border-line);
-  border-radius: 20px;
+  background-color: color-mix(in srgb, var(--bg-card) 74%, transparent);
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  border: 1px solid color-mix(in srgb, var(--border-line) 85%, rgba(255, 255, 255, 0.25));
+  border-radius: 22px;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 4px 18px rgba(11, 48, 72, 0.05);
-  transition: transform 320ms var(--ease-ui), border-color 280ms var(--ease-ui), box-shadow 320ms var(--ease-ui);
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.06),
+    0 8px 28px -6px rgba(2, 6, 23, 0.14);
+  transition: transform 340ms var(--ease-ui), border-color 280ms var(--ease-ui), box-shadow 340ms var(--ease-ui);
 }
 
 .clean-card::after {
@@ -177,18 +183,18 @@
   border-radius: inherit;
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%),
-      color-mix(in srgb, var(--accent) 16%, transparent),
-      transparent 68%);
+  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in srgb, var(--accent) 20%, transparent),
+      transparent 66%);
   transition: opacity 280ms var(--ease-ui);
 }
 
 .clean-card:hover {
-  transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--accent) 55%, var(--border-line));
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--border-line));
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.48),
-    0 18px 42px -12px rgba(11, 48, 72, 0.14);
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 22px 48px -14px color-mix(in srgb, var(--accent) 18%, rgba(2, 6, 23, 0.24));
 }
 
 .clean-card:hover::after {
@@ -196,23 +202,28 @@
 }
 
 .clean-card-soft {
-  background-color: var(--bg-alt);
+  background-color: color-mix(in srgb, var(--bg-alt) 82%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border-line);
   border-radius: 16px;
 }
 
 .deep-card {
   position: relative;
-  background-color: color-mix(in srgb, var(--bg-deep) 96%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: linear-gradient(155deg,
+      color-mix(in srgb, var(--bg-deep) 68%, transparent) 0%,
+      color-mix(in srgb, var(--bg-deep) 82%, transparent) 100%);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
   color: var(--text-on-deep);
-  border: 1px solid var(--border-deep);
-  border-radius: 22px;
+  border: 1px solid color-mix(in srgb, var(--border-deep) 78%, rgba(255, 255, 255, 0.24));
+  border-radius: 24px;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 20px 50px -14px rgba(8, 22, 34, 0.34);
-  transition: box-shadow 320ms var(--ease-ui), border-color 320ms var(--ease-ui);
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.25),
+    0 24px 56px -14px rgba(2, 6, 23, 0.42);
+  transition: box-shadow 340ms var(--ease-ui), border-color 300ms var(--ease-ui), transform 340ms var(--ease-ui);
 }
 
 .deep-card::after {
@@ -222,18 +233,112 @@
   border-radius: inherit;
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%),
-      color-mix(in srgb, var(--accent) 18%, transparent),
-      transparent 68%);
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in srgb, var(--accent) 22%, transparent),
+      transparent 66%);
   transition: opacity 280ms var(--ease-ui);
 }
 
 .deep-card:hover {
-  border-color: color-mix(in srgb, var(--accent) 50%, var(--border-deep));
+  border-color: color-mix(in srgb, var(--accent) 58%, var(--border-deep));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 28px 64px -14px color-mix(in srgb, var(--accent) 20%, rgba(2, 6, 23, 0.55));
 }
 
 .deep-card:hover::after {
   opacity: 1;
+}
+
+/* Unified spatial frosted glass stage matched cleanly to active 60-30-10 theme */
+.stage-glass {
+  position: relative;
+  background:
+    radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 62%),
+    linear-gradient(160deg,
+      color-mix(in srgb, var(--bg-card) 68%, transparent) 0%,
+      color-mix(in srgb, var(--bg-deep) 14%, color-mix(in srgb, var(--bg-alt) 78%, transparent)) 100%);
+  backdrop-filter: blur(24px) saturate(155%);
+  -webkit-backdrop-filter: blur(24px) saturate(155%);
+  color: var(--text-main);
+  border: 1px solid color-mix(in srgb, var(--border-line) 75%, rgba(255, 255, 255, 0.22));
+  border-radius: 26px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 22px 54px -18px color-mix(in srgb, var(--accent) 14%, rgba(2, 6, 23, 0.28));
+  transition: box-shadow 340ms var(--ease-ui), border-color 300ms var(--ease-ui);
+}
+
+.stage-glass:hover {
+  border-color: color-mix(in srgb, var(--accent) 52%, var(--border-line));
+}
+
+.glass-pill {
+  background: color-mix(in srgb, var(--bg-card) 74%, transparent);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  color: var(--text-main);
+  border: 1px solid color-mix(in srgb, var(--border-line) 85%, rgba(255, 255, 255, 0.25));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 10px 28px -10px rgba(2, 6, 23, 0.25);
+}
+
+/* 21st.dev Liquid Kinetic Chapter Numerals */
+@keyframes liquidSheen {
+  0% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes liquidAura {
+
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.55;
+  }
+
+  50% {
+    transform: translate3d(4px, -4px, 0) scale(1.12);
+    opacity: 0.9;
+  }
+}
+
+.liquid-numeral-fill {
+  background: linear-gradient(125deg,
+      var(--text-main) 0%,
+      var(--accent) 34%,
+      color-mix(in srgb, var(--accent) 55%, var(--text-main)) 52%,
+      var(--accent) 70%,
+      var(--text-main) 100%);
+  background-size: 240% 240%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: liquidSheen 7s ease-in-out infinite;
+}
+
+.liquid-numeral-aura {
+  background: radial-gradient(circle at 45% 50%,
+      color-mix(in srgb, var(--accent) 28%, transparent),
+      color-mix(in srgb, var(--bg-deep) 14%, transparent) 58%,
+      transparent 76%);
+  filter: blur(14px);
+  animation: liquidAura 6s ease-in-out infinite;
+}
+
+.mask-fade-b {
+  -webkit-mask-image: linear-gradient(to bottom, #000 28%, transparent 96%);
+  mask-image: linear-gradient(to bottom, #000 28%, transparent 96%);
 }
 
 /* Luminous fluid text gradient utility */
@@ -270,7 +375,9 @@
   .fluid-marquee-track,
   .orbital-ring-cw,
   .orbital-ring-ccw,
-  .orbital-dot {
+  .orbital-dot,
+  .liquid-numeral-fill,
+  .liquid-numeral-aura {
     animation: none;
   }
 

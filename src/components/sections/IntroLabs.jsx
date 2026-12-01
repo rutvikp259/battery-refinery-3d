@@ -4,6 +4,7 @@ import { FlaskConical, ShieldCheck, Wind, Play, Pause, RotateCcw, Eye } from 'lu
 import SectionWrapper from '../layout/SectionWrapper';
 import SectionTitle from '../ui/SectionTitle';
 import LabScene3D from '../three/LabScene3D';
+import GlassStageFrame from '../ui/GlassStageFrame';
 import { chapters } from '../../data/chapters';
 
 const chapter = chapters[0];
@@ -136,11 +137,11 @@ export default function IntroLabs() {
 
       {/* 3D Interactive Lab + Minimal Station Card */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-7 deep-card ambient-stage-glow overflow-hidden">
+        <GlassStageFrame className="lg:col-span-7 stage-glass overflow-hidden">
           <div className="relative z-10 h-[320px] sm:h-[380px]">
             <LabScene3D activeStop={activeId} />
           </div>
-        </div>
+        </GlassStageFrame>
 
         <div className="lg:col-span-5 clean-card p-6 sm:p-7 flex flex-col justify-center overflow-hidden">
           <AnimatePresence mode="wait">

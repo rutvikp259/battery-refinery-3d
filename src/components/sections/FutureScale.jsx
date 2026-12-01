@@ -4,6 +4,7 @@ import SectionWrapper from '../layout/SectionWrapper';
 import SectionTitle from '../ui/SectionTitle';
 import CircularLoop3D from '../three/CircularLoop3D';
 import EnergyFlowCanvas from '../three/EnergyFlowCanvas';
+import GlassStageFrame from '../ui/GlassStageFrame';
 import { chapters } from '../../data/chapters';
 
 const futureChapter = chapters[11];
@@ -68,7 +69,7 @@ export default function FutureScale() {
       />
 
       {/* Pure 3D Closed-Loop Circular Refinery */}
-      <div className="deep-card ambient-stage-glow overflow-hidden mb-8 relative">
+      <GlassStageFrame tiltStrength={2.2} className="stage-glass overflow-hidden mb-8 relative">
         <div className="absolute top-3.5 left-3.5 z-20 flex items-center gap-1.5 flex-wrap">
           {SCALE_MODES.map((mode) => {
             const isSelected = mode.id === scaleMode;
@@ -80,7 +81,7 @@ export default function FutureScale() {
                 className={`px-3 py-1 rounded-full text-xs font-mono font-bold cursor-pointer transition-all ${
                   isSelected
                     ? 'bg-[var(--accent)] text-[var(--accent-text)] shadow-sm'
-                    : 'bg-black/55 backdrop-blur-md text-white/80 border border-white/15 hover:text-white'
+                    : 'glass-pill opacity-85 hover:opacity-100'
                 }`}
               >
                 {mode.label}
@@ -92,7 +93,7 @@ export default function FutureScale() {
         <div className="h-[340px] sm:h-[380px] relative">
           <CircularLoop3D scaleMode={scaleMode} />
         </div>
-      </div>
+      </GlassStageFrame>
 
       <div className="clean-card p-6 sm:p-8 mb-8">
         <div className="text-xs font-semibold text-[var(--text-muted)] pb-4 mb-6 border-b border-[var(--border-line)]">

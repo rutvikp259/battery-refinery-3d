@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { OrbitControls } from '@react-three/drei';
+import { ContactShadows, OrbitControls, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
 import ViewportCanvas from './ViewportCanvas';
+import StudioLighting3D from './StudioLighting3D';
 
 const BIN_LAYOUT = [
   { id: 'high', x: -1.8, color: '#22C55E', fillCount: 6 },
@@ -18,6 +19,17 @@ const CAMERA_TARGETS = {
   low: { pos: [0.6, 2.1, 4.2], target: [0.5, 0.1, 0.2] },
   eol: { pos: [1.7, 2.1, 4.2], target: [1.3, 0.1, 0.2] },
 };
+
+function createShredChuteGeometry() {
+  const pts = [
+    new THREE.Vector2(0.22, -0.28),
+    new THREE.Vector2(0.42, 0.26),
+    new THREE.Vector2(0.45, 0.28),
+    new THREE.Vector2(0.39, 0.28),
+    new THREE.Vector2(0.2, -0.26),
+  ];
+  return new THREE.LatheGeometry(pts, 32);
+}
 
 function SorterCamera({ selectedId, controlsRef }) {
   const desiredPos = useRef(new THREE.Vector3(...CAMERA_TARGETS.mid.pos));
@@ -58,10 +70,21 @@ function PackedCells({ color, count }) {
         const cx = (col - 1) * 0.18;
         const cz = (row - 0.5) * 0.22;
         return (
-          <mesh key={idx} position={[cx, -0.02, cz]}>
-            <cylinderGeometry args={[0.07, 0.07, 0.3, 14]} />
-            <meshStandardMaterial color={color} metalness={0.45} roughness={0.35} />
-          </mesh>
+          <group key={idx} position={[cx, -0.02, cz]}>
+            <mesh>
+              <cylinderGeometry args={[0.07, 0.07, 0.3, 18]} />
+              <meshPhysicalMaterial
+                color={color}
+                metalness={0.78}
+                roughness={0.22}
+                clearcoat={0.7}
+              />
+            </mesh>
+            <mesh position={[0, 0.16, 0]}>
+              <cylinderGeometry args={[0.03, 0.04, 0.025, 14]} />
+              <meshPhysicalMaterial color="#F8FAFC" metalness={0.96} roughness={0.1} />
+            </mesh>
+          </group>
         );
       })}
     </group>
@@ -70,43 +93,52 @@ function PackedCells({ color, count }) {
 
 function SorterLine({ selectedId }) {
   const routingCellRef = useRef(null);
+  const trolleyRef = useRef(null);
   const laserRef = useRef(null);
   const activeBinXRef = useRef(-0.6);
-  const activeColorRef = useRef('#3B82F6');
+
+  const chuteGeo = useMemo(() => createShredChuteGeometry(), []);
+
+  useEffect(() => {
+    return () => chuteGeo.dispose();
+  }, [chuteGeo]);
 
   useEffect(() => {
     const found = BIN_LAYOUT.find((b) => b.id === selectedId) || BIN_LAYOUT[1];
     activeBinXRef.current = found.x;
-    activeColorRef.current = found.color;
   }, [selectedId]);
 
   useFrame((state) => {
     const t = state.clock.elapsedTime;
     const cycle = (t * 0.35) % 1;
 
-    // Routing cell path:
-    // 0.00 - 0.32: move along feed belt at z = -1.05 from x = -2.2 to x = 0 (probe station)
-    // 0.32 - 0.50: pause under SOH capacity scanner
-    // 0.50 - 0.85: glide out along diverter rail toward selected bin x & z = 0.55
-    // 0.85 - 1.00: drop gently into the selected bin
     if (routingCellRef.current) {
       const targetX = activeBinXRef.current;
+      let cellX = 0;
       if (cycle < 0.32) {
         const p = cycle / 0.32;
-        routingCellRef.current.position.set(-2.2 + p * 2.2, 0.62, -1.05);
+        cellX = -2.2 + p * 2.2;
+        routingCellRef.current.position.set(cellX, 0.62, -1.05);
       } else if (cycle < 0.5) {
+        cellX = 0;
         routingCellRef.current.position.set(0, 0.62, -1.05);
       } else if (cycle < 0.85) {
         const p = (cycle - 0.5) / 0.35;
         const smooth = p * p * (3 - 2 * p);
+        cellX = THREE.MathUtils.lerp(0, targetX, smooth);
         routingCellRef.current.position.set(
-          THREE.MathUtils.lerp(0, targetX, smooth),
+          cellX,
           0.62,
           THREE.MathUtils.lerp(-1.05, 0.55, smooth)
         );
       } else {
         const p = (cycle - 0.85) / 0.15;
+        cellX = targetX;
         routingCellRef.current.position.set(targetX, 0.62 - p * 0.52, 0.55);
+      }
+
+      if (trolleyRef.current) {
+        trolleyRef.current.position.x = cycle >= 0.5 ? cellX : 0;
       }
     }
 
@@ -121,108 +153,134 @@ function SorterLine({ selectedId }) {
 
   return (
     <group>
-      {/* Clean Factory Floor Base */}
-      <mesh position={[0, -0.58, -0.1]}>
-        <boxGeometry args={[5.6, 0.14, 3.3]} />
-        <meshStandardMaterial color="#1E293B" roughness={0.65} />
-      </mesh>
+      {/* Brushed Steel Floor Deck */}
+      <RoundedBox args={[5.7, 0.16, 3.35]} radius={0.04} smoothness={3} position={[0, -0.58, -0.1]}>
+        <meshPhysicalMaterial color="#181C24" metalness={0.82} roughness={0.32} clearcoat={0.35} />
+      </RoundedBox>
 
-      {/* Incoming Feed Belt (back row, z = -1.05) */}
-      <mesh position={[-0.75, 0.4, -1.05]}>
-        <boxGeometry args={[3.4, 0.12, 0.65]} />
-        <meshStandardMaterial color="#334155" metalness={0.4} roughness={0.5} />
-      </mesh>
+      {/* Conveyor Feed Track */}
+      <RoundedBox args={[3.45, 0.13, 0.68]} radius={0.03} smoothness={3} position={[-0.75, 0.4, -1.05]}>
+        <meshPhysicalMaterial color="#334155" metalness={0.8} roughness={0.28} />
+      </RoundedBox>
 
-      {/* Overhead Diverter Gantry Rail */}
-      <mesh position={[0, 1.18, -0.25]}>
-        <boxGeometry args={[4.4, 0.1, 0.14]} />
-        <meshStandardMaterial color="#64748B" metalness={0.7} roughness={0.3} />
-      </mesh>
+      {/* Overhead Aluminum Extrusion Gantry Beam + Moving Servo Carriage */}
+      <RoundedBox args={[4.5, 0.11, 0.16]} radius={0.025} smoothness={3} position={[0, 1.18, -0.25]}>
+        <meshPhysicalMaterial color="#94A3B8" metalness={0.92} roughness={0.18} clearcoat={0.6} />
+      </RoundedBox>
+      <RoundedBox ref={trolleyRef} args={[0.32, 0.18, 0.24]} radius={0.03} smoothness={3} position={[0, 1.16, -0.25]}>
+        <meshPhysicalMaterial color="#E57E38" metalness={0.88} roughness={0.2} clearcoat={0.7} />
+      </RoundedBox>
 
       {/* SOH Testing Scanner Arch (x = 0, z = -1.05) */}
       <group position={[0, 0.85, -1.05]}>
-        <mesh position={[-0.32, -0.05, 0]}>
-          <boxGeometry args={[0.1, 0.8, 0.12]} />
-          <meshStandardMaterial color="#64748B" metalness={0.6} />
-        </mesh>
-        <mesh position={[0.32, -0.05, 0]}>
-          <boxGeometry args={[0.1, 0.8, 0.12]} />
-          <meshStandardMaterial color="#64748B" metalness={0.6} />
-        </mesh>
-        <mesh position={[0, 0.34, 0]}>
-          <boxGeometry args={[0.8, 0.16, 0.42]} />
-          <meshStandardMaterial
+        <RoundedBox args={[0.1, 0.82, 0.12]} radius={0.02} smoothness={2} position={[-0.32, -0.05, 0]}>
+          <meshPhysicalMaterial color="#64748B" metalness={0.9} roughness={0.22} />
+        </RoundedBox>
+        <RoundedBox args={[0.1, 0.82, 0.12]} radius={0.02} smoothness={2} position={[0.32, -0.05, 0]}>
+          <meshPhysicalMaterial color="#64748B" metalness={0.9} roughness={0.22} />
+        </RoundedBox>
+        <RoundedBox args={[0.82, 0.16, 0.44]} radius={0.03} smoothness={3} position={[0, 0.34, 0]}>
+          <meshPhysicalMaterial
             color={activeBin.color}
             emissive={activeBin.color}
-            emissiveIntensity={0.35}
+            emissiveIntensity={0.45}
+            metalness={0.7}
+            roughness={0.22}
           />
-        </mesh>
-        {/* Optical Probe Laser */}
+        </RoundedBox>
+        {/* Optical Probe Laser Cone */}
         <mesh ref={laserRef} position={[0, 0.02, 0]}>
-          <cylinderGeometry args={[0.025, 0.16, 0.48, 16]} />
+          <cylinderGeometry args={[0.02, 0.17, 0.48, 20]} />
           <meshStandardMaterial
             color={activeBin.color}
             emissive={activeBin.color}
-            emissiveIntensity={0.9}
+            emissiveIntensity={1.0}
             transparent
-            opacity={0.45}
+            opacity={0.48}
           />
         </mesh>
       </group>
 
-      {/* Live Routed Battery Cell */}
-      <mesh ref={routingCellRef} position={[-2.2, 0.62, -1.05]}>
-        <cylinderGeometry args={[0.11, 0.11, 0.34, 20]} />
-        <meshStandardMaterial
-          color={activeBin.color}
-          emissive={activeBin.color}
-          emissiveIntensity={0.35}
-          metalness={0.5}
-          roughness={0.25}
-        />
-      </mesh>
+      {/* Live Routed Metallic Cell */}
+      <group ref={routingCellRef} position={[-2.2, 0.62, -1.05]}>
+        <mesh>
+          <cylinderGeometry args={[0.11, 0.11, 0.34, 24]} />
+          <meshPhysicalMaterial
+            color={activeBin.color}
+            emissive={activeBin.color}
+            emissiveIntensity={0.4}
+            metalness={0.82}
+            roughness={0.18}
+            clearcoat={0.85}
+          />
+        </mesh>
+        <mesh position={[0, 0.18, 0]}>
+          <cylinderGeometry args={[0.05, 0.06, 0.03, 18]} />
+          <meshPhysicalMaterial color="#F8FAFC" metalness={0.98} roughness={0.08} />
+        </mesh>
+      </group>
 
-      {/* 4 SOH Sorting Bins (front row, z = 0.55) */}
+      {/* 4 Chamfered SOH Bins + Conical Shred Chute */}
       {BIN_LAYOUT.map((bin) => {
         const isActive = bin.id === selectedId;
         const isShred = bin.id === 'eol';
         return (
           <group key={bin.id} position={[bin.x, isActive ? -0.14 : -0.22, 0.55]}>
-            {/* Bin Body or Shred Chute */}
-            <mesh>
-              {isShred ? (
-                <cylinderGeometry args={[0.42, 0.24, 0.56, 20]} />
-              ) : (
-                <boxGeometry args={[0.86, 0.52, 0.82]} />
-              )}
-              <meshStandardMaterial
-                color={isActive ? bin.color : '#334155'}
-                transparent
-                opacity={isActive ? 0.34 : 0.65}
-                roughness={0.35}
-                metalness={0.3}
-              />
-            </mesh>
+            {isShred ? (
+              <mesh geometry={chuteGeo}>
+                <meshPhysicalMaterial
+                  color={isActive ? bin.color : '#475569'}
+                  metalness={0.88}
+                  roughness={0.24}
+                  clearcoat={0.5}
+                />
+              </mesh>
+            ) : (
+              <RoundedBox args={[0.86, 0.52, 0.82]} radius={0.04} smoothness={4}>
+                <meshPhysicalMaterial
+                  color={isActive ? bin.color : '#334155'}
+                  roughness={0.14}
+                  metalness={0.22}
+                  clearcoat={0.85}
+                  transparent
+                  opacity={isActive ? 0.38 : 0.62}
+                />
+              </RoundedBox>
+            )}
 
-            {/* Glowing Rim Indicator */}
-            <mesh position={[0, 0.27, 0]} rotation={isShred ? [Math.PI / 2, 0, 0] : [0, 0, 0]}>
-              {isShred ? (
-                <torusGeometry args={[0.42, 0.03, 10, 28]} />
-              ) : (
-                <boxGeometry args={[0.9, 0.05, 0.86]} />
-              )}
-              <meshStandardMaterial
-                color={bin.color}
-                emissive={bin.color}
-                emissiveIntensity={isActive ? 0.7 : 0.15}
-              />
-            </mesh>
+            {/* Beveled Glowing Rim Collar */}
+            {isShred ? (
+              <mesh position={[0, 0.27, 0]} rotation={[Math.PI / 2, 0, 0]}>
+                <torusGeometry args={[0.42, 0.032, 14, 32]} />
+                <meshStandardMaterial
+                  color={bin.color}
+                  emissive={bin.color}
+                  emissiveIntensity={isActive ? 0.85 : 0.2}
+                />
+              </mesh>
+            ) : (
+              <RoundedBox args={[0.9, 0.05, 0.86]} radius={0.015} smoothness={2} position={[0, 0.27, 0]}>
+                <meshStandardMaterial
+                  color={bin.color}
+                  emissive={bin.color}
+                  emissiveIntensity={isActive ? 0.85 : 0.2}
+                />
+              </RoundedBox>
+            )}
 
-            {/* Matched Sorted Cells Inside Container */}
             <PackedCells color={bin.color} count={bin.fillCount} />
           </group>
         );
       })}
+
+      <ContactShadows
+        position={[0, -0.68, -0.1]}
+        opacity={0.44}
+        scale={8}
+        blur={2.2}
+        far={2.6}
+        color="#020617"
+      />
     </group>
   );
 }
@@ -232,12 +290,10 @@ export default function SohSorter3D({ selectedId = 'mid' }) {
 
   return (
     <ViewportCanvas
-      camera={{ position: CAMERA_TARGETS.mid.pos, fov: 42 }}
+      camera={{ position: CAMERA_TARGETS.mid.pos, fov: 40 }}
       fallbackLabel="Loading 3D SOH sorting station..."
     >
-      <ambientLight intensity={0.95} />
-      <directionalLight position={[4, 8, 6]} intensity={1.7} color="#ffffff" />
-      <directionalLight position={[-5, 3, -4]} intensity={0.75} color="#BAE6FD" />
+      <StudioLighting3D sparkleCount={12} sparkleColor="#E57E38" sparkleScale={[5.6, 2.4, 3.4]} />
       <SorterLine selectedId={selectedId} />
       <SorterCamera selectedId={selectedId} controlsRef={controlsRef} />
       <OrbitControls

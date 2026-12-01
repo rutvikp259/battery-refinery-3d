@@ -1,14 +1,52 @@
+import { motion } from 'framer-motion';
+
 export default function SectionTitle({ number, label, title, subtitle }) {
   const chapterNum = String(number).padStart(2, '0');
 
   return (
-    <div className="mb-10 sm:mb-12 max-w-3xl">
-      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-card)]/90 border border-[var(--border-line)] font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-main)] mb-3.5 shadow-xs">
-        <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
-        <span>
-          Part {chapterNum}
-          {label ? ` · ${label}` : ''}
-        </span>
+    <div className="mb-10 sm:mb-12 max-w-4xl">
+      <div className="flex items-center gap-4 sm:gap-5 mb-4 sm:mb-5">
+        {/* 21st.dev Kinetic Liquid Sculpted Chapter Numeral */}
+        <motion.div
+          animate={{ y: [0, -4, 0] }}
+          transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut' }}
+          whileHover={{ scale: 1.06, rotate: -2 }}
+          className="relative inline-flex items-center justify-center shrink-0 select-none cursor-default"
+        >
+          <span
+            aria-hidden="true"
+            className="liquid-numeral-aura pointer-events-none absolute -inset-3 rounded-full"
+          />
+          <span
+            aria-hidden="true"
+            className="font-['Space_Grotesk'] font-black text-5xl sm:text-6xl lg:text-[4.25rem] leading-none tracking-tighter translate-x-[3px] translate-y-[4px] opacity-20 text-[var(--text-main)]"
+          >
+            {chapterNum}
+          </span>
+          <span className="liquid-numeral-fill absolute inset-0 font-['Space_Grotesk'] font-black text-5xl sm:text-6xl lg:text-[4.25rem] leading-none tracking-tighter drop-shadow-[0_6px_16px_color-mix(in_srgb,var(--accent)_30%,transparent)]">
+            {chapterNum}
+          </span>
+        </motion.div>
+
+        {/* Kinetic Liquid Accent Rail + Topic Label (no duplicate Part XX text) */}
+        {label && (
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <div className="flex items-center gap-2.5">
+              <span className="w-2 h-2 rounded-full bg-[var(--accent)] animate-pulse shrink-0" />
+              <span className="font-mono text-xs sm:text-[13px] font-semibold uppercase tracking-[0.14em] text-[var(--text-main)] opacity-85 truncate">
+                {label}
+              </span>
+            </div>
+            <div
+              aria-hidden="true"
+              className="h-[2px] w-24 sm:w-36 rounded-full"
+              style={{
+                background:
+                  'linear-gradient(90deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 25%, transparent) 65%, transparent 100%)',
+              }}
+            />
+          </div>
+        )}
       </div>
 
       <h2 className="text-2xl sm:text-4xl lg:text-[2.75rem] font-bold text-[var(--text-main)] leading-[1.12] tracking-tight mb-3">

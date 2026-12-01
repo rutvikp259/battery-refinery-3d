@@ -1,7 +1,18 @@
-import { useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { OrbitControls } from '@react-three/drei';
+import { ContactShadows, OrbitControls, RoundedBox } from '@react-three/drei';
+import * as THREE from 'three';
 import ViewportCanvas from './ViewportCanvas';
+import StudioLighting3D from './StudioLighting3D';
+
+function createRescueCableGeometry() {
+  const curve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.22, 0.25, 0.16),
+    new THREE.Vector3(0.22, 0.04, 0.28),
+    new THREE.Vector3(0.75, 0.22, 0.12),
+  ]);
+  return new THREE.TubeGeometry(curve, 24, 0.028, 10, false);
+}
 
 function SolarEvStationModel() {
   const pulseRef = useRef(null);
@@ -17,68 +28,58 @@ function SolarEvStationModel() {
 
   return (
     <group position={[0, -0.35, 0]}>
-      {/* Ground Pad */}
-      <mesh position={[0, -0.1, 0]}>
-        <boxGeometry args={[3.4, 0.14, 2.2]} />
-        <meshStandardMaterial color="#1E293B" roughness={0.65} />
-      </mesh>
+      <RoundedBox args={[3.45, 0.14, 2.25]} radius={0.04} smoothness={3} position={[0, -0.1, 0]}>
+        <meshPhysicalMaterial color="#181C24" metalness={0.82} roughness={0.3} clearcoat={0.4} />
+      </RoundedBox>
 
-      {/* Support Pillars */}
-      <mesh position={[-0.9, 0.75, -0.5]}>
-        <boxGeometry args={[0.12, 1.6, 0.12]} />
-        <meshStandardMaterial color="#64748B" metalness={0.7} />
-      </mesh>
-      <mesh position={[0.1, 0.75, -0.5]}>
-        <boxGeometry args={[0.12, 1.6, 0.12]} />
-        <meshStandardMaterial color="#64748B" metalness={0.7} />
-      </mesh>
+      {/* Structural Brushed Steel Canopy Pillars */}
+      <RoundedBox args={[0.12, 1.62, 0.12]} radius={0.02} smoothness={2} position={[-0.9, 0.75, -0.5]}>
+        <meshPhysicalMaterial color="#94A3B8" metalness={0.92} roughness={0.2} />
+      </RoundedBox>
+      <RoundedBox args={[0.12, 1.62, 0.12]} radius={0.02} smoothness={2} position={[0.1, 0.75, -0.5]}>
+        <meshPhysicalMaterial color="#94A3B8" metalness={0.92} roughness={0.2} />
+      </RoundedBox>
 
-      {/* Tilted Solar Canopy */}
+      {/* Tilted Monocrystalline Solar Canopy + Aluminum Trim */}
       <group position={[-0.4, 1.58, -0.1]} rotation={[0.28, 0, 0]}>
-        <mesh>
-          <boxGeometry args={[2.1, 0.08, 1.35]} />
-          <meshStandardMaterial color="#0F172A" metalness={0.6} roughness={0.25} />
-        </mesh>
-        <mesh position={[0, 0.05, 0]}>
-          <boxGeometry args={[1.95, 0.02, 1.2]} />
-          <meshStandardMaterial
-            color="#2563EB"
-            emissive="#1D4ED8"
+        <RoundedBox args={[2.14, 0.08, 1.38]} radius={0.025} smoothness={3}>
+          <meshPhysicalMaterial color="#CBD5E1" metalness={0.94} roughness={0.18} />
+        </RoundedBox>
+        <RoundedBox args={[1.98, 0.03, 1.22]} radius={0.01} smoothness={2} position={[0, 0.045, 0]}>
+          <meshPhysicalMaterial
+            color="#1D4ED8"
+            emissive="#1E40AF"
             emissiveIntensity={0.35}
-            metalness={0.8}
-            roughness={0.15}
+            metalness={0.85}
+            roughness={0.12}
+            clearcoat={1}
           />
-        </mesh>
+        </RoundedBox>
       </group>
 
       {/* Second-Life Battery Cabinet */}
-      <mesh position={[-0.4, 0.45, -0.15]}>
-        <boxGeometry args={[0.78, 0.95, 0.6]} />
-        <meshStandardMaterial color="#334155" metalness={0.5} roughness={0.35} />
-      </mesh>
-      <mesh position={[-0.4, 0.62, 0.16]}>
-        <boxGeometry args={[0.52, 0.14, 0.03]} />
-        <meshStandardMaterial color="#22C55E" emissive="#22C55E" emissiveIntensity={0.8} />
-      </mesh>
+      <RoundedBox args={[0.8, 0.96, 0.62]} radius={0.04} smoothness={4} position={[-0.4, 0.45, -0.15]}>
+        <meshPhysicalMaterial color="#334155" metalness={0.84} roughness={0.24} clearcoat={0.6} />
+      </RoundedBox>
+      <RoundedBox args={[0.52, 0.14, 0.03]} radius={0.015} smoothness={2} position={[-0.4, 0.62, 0.165]}>
+        <meshStandardMaterial color="#22C55E" emissive="#22C55E" emissiveIntensity={0.85} />
+      </RoundedBox>
 
-      {/* EV Charger Pedestal */}
-      <mesh position={[0.88, 0.48, 0.15]}>
-        <boxGeometry args={[0.38, 1.0, 0.34]} />
-        <meshStandardMaterial color="#E2E8F0" metalness={0.4} roughness={0.3} />
-      </mesh>
-      <mesh position={[0.88, 0.74, 0.33]}>
-        <boxGeometry args={[0.24, 0.18, 0.03]} />
-        <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={0.9} />
-      </mesh>
+      {/* Sleek EV Charger Pedestal */}
+      <RoundedBox args={[0.4, 1.02, 0.36]} radius={0.04} smoothness={4} position={[0.88, 0.48, 0.15]}>
+        <meshPhysicalMaterial color="#F1F5F9" metalness={0.55} roughness={0.18} clearcoat={0.9} />
+      </RoundedBox>
+      <RoundedBox args={[0.24, 0.18, 0.03]} radius={0.015} smoothness={2} position={[0.88, 0.74, 0.335]}>
+        <meshStandardMaterial color="#38BDF8" emissive="#0EA5E9" emissiveIntensity={0.95} />
+      </RoundedBox>
 
       {/* Conduit & Energy Pulse */}
-      <mesh position={[0.24, 0.03, 0]}>
-        <boxGeometry args={[1.25, 0.06, 0.08]} />
-        <meshStandardMaterial color="#475569" />
-      </mesh>
+      <RoundedBox args={[1.25, 0.06, 0.08]} radius={0.015} smoothness={2} position={[0.24, 0.03, 0]}>
+        <meshPhysicalMaterial color="#64748B" metalness={0.85} roughness={0.25} />
+      </RoundedBox>
       <mesh ref={pulseRef} position={[0, 0.08, 0]}>
-        <sphereGeometry args={[0.08, 14, 14]} />
-        <meshStandardMaterial color="#FACC15" emissive="#FACC15" emissiveIntensity={1} />
+        <sphereGeometry args={[0.075, 14, 14]} />
+        <meshStandardMaterial color="#E57E38" emissive="#E57E38" emissiveIntensity={1.2} />
       </mesh>
     </group>
   );
@@ -96,58 +97,60 @@ function HomeInverterModel() {
 
   return (
     <group position={[0, -0.15, 0]}>
-      {/* Wall Backing Panel */}
-      <mesh position={[0, 0.25, -0.35]}>
-        <boxGeometry args={[2.9, 2.0, 0.14]} />
-        <meshStandardMaterial color="#1E293B" roughness={0.7} />
-      </mesh>
+      <RoundedBox args={[2.95, 2.02, 0.14]} radius={0.04} smoothness={3} position={[0, 0.25, -0.35]}>
+        <meshPhysicalMaterial color="#181C24" metalness={0.65} roughness={0.35} clearcoat={0.3} />
+      </RoundedBox>
 
-      {/* 1 kW Wall-Mounted Lithium Inverter Body */}
-      <mesh position={[-0.25, 0.3, -0.08]}>
-        <boxGeometry args={[1.15, 1.35, 0.36]} />
-        <meshStandardMaterial color="#E2E8F0" metalness={0.35} roughness={0.28} />
-      </mesh>
+      {/* Brushed Anodized Wall-Mounted Lithium Inverter Body */}
+      <RoundedBox args={[1.18, 1.38, 0.36]} radius={0.06} smoothness={4} position={[-0.25, 0.3, -0.08]}>
+        <meshPhysicalMaterial
+          color="#E2E8F0"
+          metalness={0.78}
+          roughness={0.2}
+          clearcoat={0.85}
+        />
+      </RoundedBox>
 
-      {/* Accent Side Stripe & SOC Display */}
-      <mesh position={[-0.25, 0.65, 0.11]}>
-        <boxGeometry args={[0.84, 0.34, 0.03]} />
-        <meshStandardMaterial color="#0F172A" />
-      </mesh>
-      <mesh ref={barRef} position={[-0.25, 0.65, 0.13]}>
-        <boxGeometry args={[0.64, 0.1, 0.02]} />
-        <meshStandardMaterial color="#22C55E" emissive="#22C55E" emissiveIntensity={0.9} />
-      </mesh>
+      {/* Glass Display Panel + Dynamic SOC Bar */}
+      <RoundedBox args={[0.86, 0.36, 0.03]} radius={0.02} smoothness={3} position={[-0.25, 0.65, 0.11]}>
+        <meshPhysicalMaterial color="#090D16" metalness={0.3} roughness={0.12} clearcoat={1} />
+      </RoundedBox>
+      <RoundedBox ref={barRef} args={[0.64, 0.1, 0.02]} radius={0.01} smoothness={2} position={[-0.25, 0.65, 0.132]}>
+        <meshStandardMaterial color="#22C55E" emissive="#22C55E" emissiveIntensity={0.95} />
+      </RoundedBox>
 
-      {/* Bottom Cell Pack Vent Grille */}
-      <mesh position={[-0.25, -0.08, 0.11]}>
-        <boxGeometry args={[0.84, 0.42, 0.03]} />
-        <meshStandardMaterial color="#334155" metalness={0.5} />
-      </mesh>
+      {/* Thermal Fin Heatsink Module */}
+      <RoundedBox args={[0.86, 0.44, 0.03]} radius={0.02} smoothness={3} position={[-0.25, -0.08, 0.11]}>
+        <meshPhysicalMaterial color="#334155" metalness={0.88} roughness={0.25} />
+      </RoundedBox>
 
-      {/* Auxiliary Loads: CCTV Camera + Wi-Fi Beacon */}
+      {/* Auxiliary Loads: CCTV Camera + Wi-Fi Router */}
       <group position={[0.85, 0.65, -0.1]}>
-        <mesh>
-          <boxGeometry args={[0.32, 0.2, 0.22]} />
-          <meshStandardMaterial color="#94A3B8" metalness={0.6} />
-        </mesh>
+        <RoundedBox args={[0.32, 0.2, 0.22]} radius={0.03} smoothness={3}>
+          <meshPhysicalMaterial color="#CBD5E1" metalness={0.82} roughness={0.2} />
+        </RoundedBox>
         <mesh position={[0, 0, 0.14]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.07, 0.07, 0.12, 16]} />
-          <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={0.6} />
+          <cylinderGeometry args={[0.07, 0.07, 0.12, 20]} />
+          <meshPhysicalMaterial
+            color="#38BDF8"
+            emissive="#0EA5E9"
+            emissiveIntensity={0.7}
+            clearcoat={1}
+          />
         </mesh>
       </group>
 
       <group position={[0.85, -0.05, -0.1]}>
-        <mesh>
-          <boxGeometry args={[0.42, 0.16, 0.3]} />
-          <meshStandardMaterial color="#334155" />
-        </mesh>
+        <RoundedBox args={[0.42, 0.16, 0.3]} radius={0.025} smoothness={3}>
+          <meshPhysicalMaterial color="#334155" metalness={0.65} roughness={0.3} />
+        </RoundedBox>
         <mesh position={[-0.12, 0.22, -0.06]}>
-          <cylinderGeometry args={[0.02, 0.02, 0.3, 8]} />
-          <meshStandardMaterial color="#CBD5E1" />
+          <cylinderGeometry args={[0.02, 0.02, 0.3, 12]} />
+          <meshPhysicalMaterial color="#E2E8F0" metalness={0.9} roughness={0.18} />
         </mesh>
         <mesh position={[0.12, 0.22, -0.06]}>
-          <cylinderGeometry args={[0.02, 0.02, 0.3, 8]} />
-          <meshStandardMaterial color="#CBD5E1" />
+          <cylinderGeometry args={[0.02, 0.02, 0.3, 12]} />
+          <meshPhysicalMaterial color="#E2E8F0" metalness={0.9} roughness={0.18} />
         </mesh>
       </group>
     </group>
@@ -165,53 +168,57 @@ function CleanGeneratorModel() {
 
   return (
     <group position={[0, -0.35, 0]}>
-      {/* Skid Base */}
-      <mesh position={[0, -0.08, 0]}>
-        <boxGeometry args={[3.2, 0.18, 1.75]} />
-        <meshStandardMaterial color="#0F172A" metalness={0.6} roughness={0.4} />
-      </mesh>
+      <RoundedBox args={[3.24, 0.18, 1.78]} radius={0.04} smoothness={4} position={[0, -0.08, 0]}>
+        <meshPhysicalMaterial color="#0F172A" metalness={0.86} roughness={0.28} clearcoat={0.4} />
+      </RoundedBox>
 
-      {/* Main 50-100 KVA Container Enclosure */}
-      <mesh position={[0, 0.68, 0]}>
-        <boxGeometry args={[2.8, 1.35, 1.45]} />
-        <meshStandardMaterial color="#1E293B" metalness={0.45} roughness={0.35} />
-      </mesh>
+      {/* Main Clean Battery Generator Enclosure */}
+      <RoundedBox args={[2.82, 1.36, 1.46]} radius={0.06} smoothness={4} position={[0, 0.68, 0]}>
+        <meshPhysicalMaterial color="#1E293B" metalness={0.82} roughness={0.24} clearcoat={0.65} />
+      </RoundedBox>
 
-      {/* Glowing Second-Life Rack Modules Window */}
-      <mesh position={[-0.42, 0.68, 0.74]}>
-        <boxGeometry args={[1.4, 0.88, 0.03]} />
-        <meshStandardMaterial color="#09131C" />
-      </mesh>
+      {/* Glass Battery Rack Window */}
+      <RoundedBox args={[1.42, 0.88, 0.03]} radius={0.025} smoothness={3} position={[-0.42, 0.68, 0.735]}>
+        <meshPhysicalMaterial color="#09131C" roughness={0.08} clearcoat={1} />
+      </RoundedBox>
       {[-0.82, -0.42, -0.02].map((rx, idx) => (
-        <mesh key={idx} position={[rx, 0.68, 0.76]}>
-          <boxGeometry args={[0.3, 0.72, 0.03]} />
-          <meshStandardMaterial color="#22C55E" emissive="#16A34A" emissiveIntensity={0.45} />
-        </mesh>
+        <RoundedBox
+          key={idx}
+          args={[0.3, 0.72, 0.03]}
+          radius={0.015}
+          smoothness={2}
+          position={[rx, 0.68, 0.755]}
+        >
+          <meshStandardMaterial color="#22C55E" emissive="#16A34A" emissiveIntensity={0.55} />
+        </RoundedBox>
       ))}
 
-      {/* Cooling Fan Assembly (zero diesel exhaust!) */}
+      {/* Machined Cooling Fan Shroud */}
       <group position={[0.78, 0.68, 0.74]}>
         <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.38, 0.38, 0.06, 24]} />
-          <meshStandardMaterial color="#334155" />
+          <cylinderGeometry args={[0.38, 0.38, 0.06, 28]} />
+          <meshPhysicalMaterial color="#475569" metalness={0.9} roughness={0.22} />
         </mesh>
         <group ref={fanRef} position={[0, 0, 0.04]}>
-          <mesh>
-            <boxGeometry args={[0.62, 0.1, 0.03]} />
-            <meshStandardMaterial color="#94A3B8" metalness={0.7} />
-          </mesh>
-          <mesh rotation={[0, 0, Math.PI / 2]}>
-            <boxGeometry args={[0.62, 0.1, 0.03]} />
-            <meshStandardMaterial color="#94A3B8" metalness={0.7} />
-          </mesh>
+          <RoundedBox args={[0.62, 0.1, 0.03]} radius={0.01} smoothness={2}>
+            <meshPhysicalMaterial color="#CBD5E1" metalness={0.95} roughness={0.15} />
+          </RoundedBox>
+          <RoundedBox args={[0.62, 0.1, 0.03]} radius={0.01} smoothness={2} rotation={[0, 0, Math.PI / 2]}>
+            <meshPhysicalMaterial color="#CBD5E1" metalness={0.95} roughness={0.15} />
+          </RoundedBox>
         </group>
       </group>
 
-      {/* Top Clean Output Busbar Indicator */}
-      <mesh position={[0, 1.42, 0]}>
-        <boxGeometry args={[1.8, 0.12, 0.36]} />
-        <meshStandardMaterial color="#38BDF8" emissive="#0284C7" emissiveIntensity={0.45} />
-      </mesh>
+      {/* Top HV Output Busbar Fin */}
+      <RoundedBox args={[1.82, 0.12, 0.38]} radius={0.025} smoothness={3} position={[0, 1.42, 0]}>
+        <meshPhysicalMaterial
+          color="#E57E38"
+          emissive="#EA580C"
+          emissiveIntensity={0.35}
+          metalness={0.9}
+          roughness={0.2}
+        />
+      </RoundedBox>
     </group>
   );
 }
@@ -219,12 +226,18 @@ function CleanGeneratorModel() {
 function HighwayRescueModel() {
   const chargePulseRef = useRef(null);
   const beaconRef = useRef(null);
+  const cableGeo = useMemo(() => createRescueCableGeometry(), []);
+
+  useEffect(() => {
+    return () => cableGeo.dispose();
+  }, [cableGeo]);
 
   useFrame((state) => {
     const t = state.clock.elapsedTime;
     if (chargePulseRef.current) {
       const p = (t * 0.9) % 1;
-      chargePulseRef.current.position.x = -0.15 + p * 1.15;
+      chargePulseRef.current.position.x = -0.22 + p * 0.96;
+      chargePulseRef.current.position.y = 0.25 - Math.sin(p * Math.PI) * 0.15;
     }
     if (beaconRef.current) {
       beaconRef.current.intensity = 1 + Math.sin(t * 7) * 0.8;
@@ -233,47 +246,41 @@ function HighwayRescueModel() {
 
   return (
     <group position={[0, -0.35, 0]}>
-      {/* Highway Road Segment */}
-      <mesh position={[0, -0.12, 0]}>
-        <boxGeometry args={[4.2, 0.12, 2.0]} />
-        <meshStandardMaterial color="#1E293B" roughness={0.8} />
-      </mesh>
+      <RoundedBox args={[4.25, 0.12, 2.02]} radius={0.035} smoothness={3} position={[0, -0.12, 0]}>
+        <meshPhysicalMaterial color="#181C24" metalness={0.55} roughness={0.42} />
+      </RoundedBox>
 
       {/* Rescue Truck Chassis */}
       <group position={[-0.75, 0.22, 0]}>
-        {/* Flatbed */}
-        <mesh position={[-0.25, 0, 0]}>
-          <boxGeometry args={[1.75, 0.18, 0.95]} />
-          <meshStandardMaterial color="#334155" metalness={0.5} />
-        </mesh>
-        {/* Cab */}
-        <mesh position={[0.85, 0.25, 0]}>
-          <boxGeometry args={[0.65, 0.68, 0.92]} />
-          <meshStandardMaterial color="#E2E8F0" roughness={0.35} />
-        </mesh>
-        {/* Windshield */}
-        <mesh position={[1.18, 0.36, 0]}>
-          <boxGeometry args={[0.03, 0.3, 0.78]} />
-          <meshStandardMaterial color="#38BDF8" emissive="#0284C7" emissiveIntensity={0.35} />
-        </mesh>
-        {/* Top Beacon */}
+        <RoundedBox args={[1.76, 0.18, 0.96]} radius={0.03} smoothness={3} position={[-0.25, 0, 0]}>
+          <meshPhysicalMaterial color="#334155" metalness={0.85} roughness={0.26} />
+        </RoundedBox>
+        <RoundedBox args={[0.66, 0.68, 0.92]} radius={0.06} smoothness={4} position={[0.85, 0.25, 0]}>
+          <meshPhysicalMaterial color="#F1F5F9" metalness={0.45} roughness={0.18} clearcoat={0.9} />
+        </RoundedBox>
+        <RoundedBox args={[0.04, 0.3, 0.78]} radius={0.015} smoothness={2} position={[1.18, 0.36, 0]}>
+          <meshPhysicalMaterial
+            color="#38BDF8"
+            emissive="#0284C7"
+            emissiveIntensity={0.4}
+            roughness={0.06}
+            clearcoat={1}
+          />
+        </RoundedBox>
         <mesh position={[0.85, 0.64, 0]}>
-          <cylinderGeometry args={[0.09, 0.11, 0.12, 16]} />
-          <meshStandardMaterial color="#F59E0B" emissive="#F59E0B" emissiveIntensity={0.9} />
+          <cylinderGeometry args={[0.09, 0.11, 0.12, 18]} />
+          <meshStandardMaterial color="#F59E0B" emissive="#F59E0B" emissiveIntensity={0.95} />
         </mesh>
         <pointLight ref={beaconRef} position={[0.85, 0.8, 0]} color="#F59E0B" distance={2} />
 
-        {/* 30 kW Mobile Battery-to-Battery Charger Pod on Flatbed */}
-        <mesh position={[-0.28, 0.44, 0]}>
-          <boxGeometry args={[1.25, 0.68, 0.78]} />
-          <meshStandardMaterial color="#EA580C" metalness={0.35} roughness={0.35} />
-        </mesh>
-        <mesh position={[-0.28, 0.48, 0.4]}>
-          <boxGeometry args={[0.82, 0.22, 0.03]} />
-          <meshStandardMaterial color="#FACC15" emissive="#FACC15" emissiveIntensity={0.75} />
-        </mesh>
+        {/* 30 kW Mobile Battery-to-Battery Charger Pod */}
+        <RoundedBox args={[1.26, 0.68, 0.78]} radius={0.05} smoothness={4} position={[-0.28, 0.44, 0]}>
+          <meshPhysicalMaterial color="#E57E38" metalness={0.78} roughness={0.22} clearcoat={0.7} />
+        </RoundedBox>
+        <RoundedBox args={[0.82, 0.22, 0.03]} radius={0.015} smoothness={2} position={[-0.28, 0.48, 0.4]}>
+          <meshStandardMaterial color="#FACC15" emissive="#FACC15" emissiveIntensity={0.8} />
+        </RoundedBox>
 
-        {/* Wheels */}
         {[
           [-0.78, -0.16, 0.48],
           [-0.78, -0.16, -0.48],
@@ -281,32 +288,29 @@ function HighwayRescueModel() {
           [0.85, -0.16, -0.48],
         ].map((pos, idx) => (
           <mesh key={idx} position={pos} rotation={[Math.PI / 2, 0, 0]}>
-            <cylinderGeometry args={[0.2, 0.2, 0.14, 16]} />
-            <meshStandardMaterial color="#090D16" roughness={0.85} />
+            <cylinderGeometry args={[0.2, 0.2, 0.14, 20]} />
+            <meshPhysicalMaterial color="#090D16" roughness={0.75} metalness={0.2} />
           </mesh>
         ))}
       </group>
 
-      {/* Stranded EV Receiving 30 kW Boost */}
+      {/* Stranded EV Receiving DC Fast Boost */}
       <group position={[1.28, 0.2, 0]}>
-        <mesh position={[0, 0.14, 0]}>
-          <boxGeometry args={[1.1, 0.44, 0.78]} />
-          <meshStandardMaterial color="#3B82F6" metalness={0.5} roughness={0.3} />
-        </mesh>
-        <mesh position={[0.05, 0.44, 0]}>
-          <boxGeometry args={[0.62, 0.24, 0.68]} />
-          <meshStandardMaterial color="#60A5FA" metalness={0.45} roughness={0.3} />
-        </mesh>
+        <RoundedBox args={[1.12, 0.44, 0.78]} radius={0.06} smoothness={4} position={[0, 0.14, 0]}>
+          <meshPhysicalMaterial color="#3B82F6" metalness={0.7} roughness={0.18} clearcoat={0.95} />
+        </RoundedBox>
+        <RoundedBox args={[0.64, 0.24, 0.68]} radius={0.05} smoothness={4} position={[0.05, 0.44, 0]}>
+          <meshPhysicalMaterial color="#60A5FA" metalness={0.65} roughness={0.16} clearcoat={0.95} />
+        </RoundedBox>
       </group>
 
-      {/* Rescue DC Charging Cable & Pulse */}
-      <mesh position={[0.42, 0.12, 0.2]}>
-        <boxGeometry args={[1.15, 0.05, 0.05]} />
-        <meshStandardMaterial color="#F59E0B" />
+      {/* Curved HV DC Rescue Cable & Energy Pulse */}
+      <mesh geometry={cableGeo}>
+        <meshPhysicalMaterial color="#F59E0B" metalness={0.45} roughness={0.3} clearcoat={0.5} />
       </mesh>
       <mesh ref={chargePulseRef} position={[0.2, 0.14, 0.2]}>
-        <sphereGeometry args={[0.07, 12, 12]} />
-        <meshStandardMaterial color="#22C55E" emissive="#22C55E" emissiveIntensity={1} />
+        <sphereGeometry args={[0.065, 14, 14]} />
+        <meshStandardMaterial color="#22C55E" emissive="#22C55E" emissiveIntensity={1.1} />
       </mesh>
     </group>
   );
@@ -322,11 +326,21 @@ function ActiveProductScene({ activeId }) {
   });
 
   return (
-    <group ref={groupRef}>
-      {activeId === 'solar-ev-charger' && <SolarEvStationModel />}
-      {activeId === 'home-inverter' && <HomeInverterModel />}
-      {activeId === 'generator' && <CleanGeneratorModel />}
-      {activeId === 'highway-charger' && <HighwayRescueModel />}
+    <group>
+      <group ref={groupRef}>
+        {activeId === 'solar-ev-charger' && <SolarEvStationModel />}
+        {activeId === 'home-inverter' && <HomeInverterModel />}
+        {activeId === 'generator' && <CleanGeneratorModel />}
+        {activeId === 'highway-charger' && <HighwayRescueModel />}
+      </group>
+      <ContactShadows
+        position={[0, -0.58, 0]}
+        opacity={0.46}
+        scale={6.4}
+        blur={2.2}
+        far={2.6}
+        color="#020617"
+      />
     </group>
   );
 }
@@ -337,9 +351,7 @@ export default function EnergySystems3D({ activeId = 'solar-ev-charger' }) {
       camera={{ position: [0, 1.5, 4.4], fov: 40 }}
       fallbackLabel="Loading 3D second-life energy system..."
     >
-      <ambientLight intensity={0.95} />
-      <directionalLight position={[5, 8, 6]} intensity={1.75} color="#ffffff" />
-      <directionalLight position={[-4, 3, -5]} intensity={0.75} color="#BAE6FD" />
+      <StudioLighting3D sparkleCount={12} sparkleColor="#E57E38" sparkleScale={[5.0, 2.8, 3.6]} />
       <ActiveProductScene activeId={activeId} />
       <OrbitControls
         enableZoom={true}
